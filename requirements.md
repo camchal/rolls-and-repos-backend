@@ -92,6 +92,11 @@ and test must cite one. `FR` = functional, `NFR` = non-functional, `DR` = data.
 
 ---
 
+## Security Controls
+Security controls are first-class requirements, specified and tracked in
+`security.md §7a` as **`SEC-001`…`SEC-026`** (referenced, not duplicated here, to
+avoid drift). Build tasks in `tasks.md` cite them alongside `FR`/`NFR`/`DR` IDs.
+
 ## Open Items
 - Calibrate `Cmax` constants (FR-014) — requires profile sampling.
 - All prior spec `[NEEDS CLARIFICATION]` markers are now resolved by FR-013/014, FR-021, FR-022, DR-001.

@@ -20,8 +20,8 @@ until the prior one passes review against the constitution.
 | `plan.md` | HOW: stack, structure, decisions, traceability. |
 | `architecture.md` | Durable system architecture: layers, dependency rule, "which layer?" guide. |
 | `docs/adr/` | Decisions register + ADRs (rationale for every boundary-shaping choice). |
-| `security.md` | Living threat model (OWASP + React + .NET + deps), revisited each pass. |
-| `tasks.md` | Ordered work items. **Not yet written.** |
+| `security.md` | Living threat model + SEC-nnn control register (§7a), revisited each pass. |
+| `tasks.md` | Ordered, phased build plan; every task cites its FR/NFR/DR/ADR/SEC IDs. |
 
 ## Explicitly rejected (do not add)
 MediatR · AutoMapper · OneOf/LanguageExt · Redis · StrawberryShake · API
@@ -32,7 +32,8 @@ versioning · OAuth/user login · GitHub App auth · CAPTCHA/WAF. Rationale in
 Constitution ratified (v1.0.0); spec + requirements drafted (only open item:
 empirical `Cmax` calibration); plan + architecture drafted. Stack locked:
 React+TS frontend, .NET 10 Clean Architecture backend, minimal APIs.
-**Next phase: `tasks.md`.**
+Private repos live + CI security pipeline green. `tasks.md` written (phased,
+traceable build plan). **Next phase: implementation — start at BE-1 / Phase 1.**
 
 ## Rules that govern all work
 - **Spec-first & traceable:** no code without an approved requirement; every test
@@ -52,6 +53,12 @@ React+TS frontend, .NET 10 Clean Architecture backend, minimal APIs.
 - Rate limits: 5,000 pts/hr primary; secondary ≤100 concurrent / ≤2,000 pts/min;
   honor `Retry-After`. Cache aggressively.
 - INT = stars summed over top-100 starred repos (documented cap).
+
+## Resuming / executing the build
+- **Source of truth is the docs, not chat history.** Read `tasks.md` (phased, ID-traceable build plan) + this file, then execute phase by phase starting at **BE-1 / Phase 1**.
+- Cite task IDs in commits/PRs and test traits (e.g. `[Trait("task","DOM-8")]`); a task is done only when its "done when" is verified by the matching `QA-`/`SEC-T-` test.
+- **Env notes:** `gh` CLI is at `C:\Program Files\GitHub CLI\gh.exe` (not on PATH; authed as `camchal`). Git identity is set per-repo (Cameron Chalupa). Bash tool = Git Bash; use `MSYS_NO_PATHCONV=1` for `gh api /repos/...` calls.
+- **Frontend code lives in the separate `rolls-and-repos-frontend` repo** (a sibling dir); all specs/docs stay here in the backend repo.
 
 ## Working style
 - Be concise. Lead with the action; keep substance in the files.

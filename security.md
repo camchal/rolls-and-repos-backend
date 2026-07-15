@@ -124,6 +124,41 @@ machine), `openapi-typescript` (build-only contract type-gen).
 
 ---
 
+## 7a. Security Control Register (SEC-nnn)
+
+Stable IDs for the controls above, so build tasks and tests can cite them like
+any requirement. Structurally-absent classes (CSRF, sessions, token theft, IDOR
+— §2) get no ID: nothing to build.
+
+| SEC | Control | Layer | Sev |
+|-----|---------|-------|-----|
+| SEC-001 | Username only as GraphQL `$login` variable; `.graphql` doc constant; STJ-escaped body (no interpolation) | infra | HIGH |
+| SEC-002 | PAT from user-secrets/env only; never in appsettings/logs/ProblemDetails/bundle; fail-fast if missing | infra+api | HIGH |
+| SEC-003 | Per-IP `RateLimiter` + atomic global outbound-budget bucket; degrade to cache-or-503 | api+infra | HIGH |
+| SEC-004 | `ForwardedHeaders` allowlist so real client IP resolves behind proxy/CDN | api | MED |
+| SEC-005 | Cache `SizeLimit` + per-entry `Size` + entry cap + 30-min TTL (memory-DoS) | infra | MED |
+| SEC-006 | STJ bounded `MaxDepth`; no polymorphic `$type`; handle GraphQL `errors[]` | infra | MED |
+| SEC-007 | `AddProblemDetails()`; dev exception page Development-only; generic 404/503/500, no leak | api | MED |
+| SEC-008 | `UseHttpsRedirection()` + `UseHsts()` | api | MED |
+| SEC-009 | Explicit CORS origin allowlist, no `AllowCredentials()` | api | MED |
+| SEC-010 | Structured operational logs only; key on id/hash not login; never log headers/bodies/token | infra+api | MED |
+| SEC-011 | Typed `HttpClient` via factory; timeout; `MaxResponseContentBufferSize`; retry 5xx/429 only, honor `Retry-After`, never 404 | infra | MED |
+| SEC-012 | FR-004 regex at edge, anchored + `Compiled` + `matchTimeout`, length-cap before match (ReDoS-safe); 400 pre-upstream | api+app | MED |
+| SEC-013 | Backend SCA gate (`dotnet list package --vulnerable` + `NuGetAudit`), High/Critical fails — *CI done* | ci | MED |
+| SEC-014 | Backend never fetches GitHub URLs (avatars); GraphQL endpoint constant — SSRF designed out | infra | LOW |
+| SEC-015 | JSX text nodes only; ban `dangerouslySetInnerHTML` via `react/no-danger` | frontend | HIGH |
+| SEC-016 | `safeUrl()` (built-in `URL`): https-only, avatar host pinned to `*.githubusercontent.com`, placeholder on fail | frontend | HIGH |
+| SEC-017 | Strict prod CSP (`default-src 'self'`, pinned `img-src`, `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`) | frontend | MED |
+| SEC-018 | Rank/tier theme via CSS classes/custom properties, not inline `style=` (keeps CSP without `unsafe-inline`) | frontend | MED |
+| SEC-019 | Only non-secret `VITE_` config bundled; no prod source maps; CI greps bundle for token patterns | frontend+ci | MED |
+| SEC-020 | Client-side FR-004 regex + `encodeURIComponent()` when building the path | frontend | MED |
+| SEC-021 | Runtime shape-guard on 200 body → friendly error, never crash; backend messages rendered as text | frontend | MED |
+| SEC-022 | Frontend SCA gate (`npm ci` + `npm audit`), High/Critical fails — *CI done* | ci | MED |
+| SEC-023 | Clickjacking: `frame-ancestors 'none'` on SharePage (folded into CSP) | frontend | LOW |
+| SEC-024 | `referrerpolicy="no-referrer"` + `loading="lazy"` on avatar `<img>` | frontend | LOW |
+| SEC-025 | Opt-out blocklist checked FIRST, keyed on numeric id (not login) | app+domain | HIGH |
+| SEC-026 | OpenAPI/Swagger disabled/locked in Production | api | MED |
+
 ## 8. Action items from Pass 1 (feed into requirements & tasks)
 1. **[Doc reconciled]** Cache-key precision — the rendered sheet is looked up by **normalized login** (so warm requests skip GitHub); the determinism seed and blocklist bind to the **numeric id**. NFR-003 + ADR-0003 updated this pass.
 2. **New frontend requirements to add:** ban `dangerouslySetInnerHTML` (lint-enforced); `safeUrl()` https-only avatar/link validation; strict prod CSP incl. `frame-ancestors 'none'`; rank theme via classes not inline `style`; `encodeURIComponent` + client-side regex; `referrerpolicy="no-referrer"` on avatar; runtime response-shape guard.
