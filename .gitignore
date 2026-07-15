@@ -1,0 +1,32 @@
+# ── .NET ──────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+[Bb]uild/
+project.lock.json
+artifacts/
+
+# ── Secrets & local config ───────────────────────────
+# The GitHub PAT lives in .NET user-secrets (%APPDATA%\Microsoft\UserSecrets),
+# OUTSIDE this repo — nothing to commit. These patterns are belt-and-suspenders:
+appsettings.*.local.json
+appsettings.Development.json
+*.secrets.json
+.env
+.env.*
+
+# ── Parked prototype (see spec Future Phases; home TBD) ─
+pixel-dnd/
+
+# ── OS / editor ──────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# ── Test / coverage ──────────────────────────────────
+[Tt]est[Rr]esults/
+coverage/
+*.trx
