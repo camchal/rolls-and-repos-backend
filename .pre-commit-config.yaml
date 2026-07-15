@@ -1,0 +1,11 @@
+# Local pre-commit hooks — catch secrets BEFORE they are committed.
+# One-time setup (Windows):
+#   winget install Gitleaks.Gitleaks
+#   pip install pre-commit    (or: pipx install pre-commit)
+#   pre-commit install
+# Bump hook versions with:  pre-commit autoupdate
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks

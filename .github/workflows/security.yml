@@ -1,0 +1,49 @@
+name: security
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: gitleaks (secret scan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast:
+    name: semgrep (SAST)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: semgrep scan
+        run: semgrep scan --config p/default --config p/csharp --config p/secrets --error
+
+  sca:
+    name: dependency audit (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: dotnet vulnerable-package audit (fails on High/Critical)
+        shell: bash
+        run: |
+          if find . \( -name '*.sln' -o -name '*.csproj' \) | grep -q .; then
+            dotnet restore
+            dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+            if grep -qiE "Critical|High" vuln.txt; then
+              echo "::error::High/Critical vulnerable NuGet packages found"; exit 1
+            fi
+          else
+            echo "No .NET project yet — SCA skipped (activates when code lands)."
+          fi
