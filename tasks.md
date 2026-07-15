@@ -36,7 +36,7 @@ Rule (ADR-0001).
 - ✅ CI security pipeline both repos: gitleaks, semgrep (SHA-pinned actions), Dependabot (alerts+auto-fix+cooldowned weekly), SCA gate. Satisfies **SEC-013, SEC-022** (partial — activate on code).
 
 ## Phase 1 — Backend solution scaffold
-- ⬜ **BE-1** Scaffold `RollsAndRepos.sln` + 4 projects (Domain/Application/Infrastructure/Api) targeting net10.0, `Nullable`+`TreatWarningsAsErrors`, inward-only project refs. — *Satisfies:* ADR-0001, NFR-013. *Depends:* none. *Done:* `dotnet build` green on empty host; no outward refs.
+- ✅ **BE-1** Scaffold `RollsAndRepos.slnx` + 4 projects (Domain/Application/Infrastructure/Api) targeting net10.0, `Nullable`+`TreatWarningsAsErrors`, inward-only project refs. — *Satisfies:* ADR-0001, NFR-013. *Depends:* none. *Done:* `dotnet build` green on empty host; no outward refs.
 - ⬜ **QA-9** `Architecture.Tests` (NetArchTest): Domain refs nothing outward; App→Domain only; Infra/Api don't leak inward. *(subsumes DOM-16)* — *Satisfies:* NFR-013, ADR-0009. *Depends:* BE-1. *Done:* a deliberate bad `using` fails the suite (verified once).
 
 ## Phase 2 — Domain (pure core)

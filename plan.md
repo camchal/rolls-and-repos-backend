@@ -74,8 +74,8 @@ Seven principles this project leans on:
 ## 3. Backend structure (Clean Architecture)
 
 ```
-backend/
-  RollsAndRepos.sln
+<repo root>/                    # this repo IS the backend; the frontend is a separate repo
+  RollsAndRepos.slnx
   src/
     Domain/                     # inner core — depends on NOTHING
       Entities/

@@ -165,17 +165,18 @@ pages/       route composition
 
 ## 8. Reference solution layout
 ```
-backend/                     frontend/
-  src/                         src/
-    Domain/                      api/
-    Application/                 features/
-    Infrastructure/              components/
-    Api/                         pages/
-  tests/                       tests/
-    Domain.Tests/          # rules + monotonicity property test
-    Application.Tests/     # lifecycle branches (cached/blocked/not-found/error)
-    Api.Tests/             # result → HTTP status mapping
-    Architecture.Tests/    # NetArchTest — dependency rule (ADR-0009)
+# This repo IS the backend; the frontend is a separate repo (rolls-and-repos-frontend).
+RollsAndRepos.slnx           # solution at repo root
+src/
+  Domain/
+  Application/
+  Infrastructure/
+  Api/
+tests/
+  Domain.Tests/          # rules + monotonicity property test
+  Application.Tests/     # lifecycle branches (cached/blocked/not-found/error)
+  Api.Tests/             # result → HTTP status mapping
+  Architecture.Tests/    # NetArchTest — dependency rule (ADR-0009)
 ```
 
 ---
