@@ -15,7 +15,7 @@ Rule (ADR-0001).
 
 ## Critical path (phases)
 ```
-0 Foundations ✅ → 1 Scaffold → 2 Domain → 3 Application → 4 Infrastructure
+0 Foundations ✅ → 1 Scaffold ✅ → 2 Domain → 3 Application → 4 Infrastructure
 → 5 Api/host → 6 Contract handoff → 7 Frontend → 8 CI integration
 (deferred: Calibration, Deploy · recurring: Threat-model pass)
 ```
@@ -37,7 +37,7 @@ Rule (ADR-0001).
 
 ## Phase 1 — Backend solution scaffold
 - ✅ **BE-1** Scaffold `RollsAndRepos.slnx` + 4 projects (Domain/Application/Infrastructure/Api) targeting net10.0, `Nullable`+`TreatWarningsAsErrors`, inward-only project refs. — *Satisfies:* ADR-0001, NFR-013. *Depends:* none. *Done:* `dotnet build` green on empty host; no outward refs.
-- ⬜ **QA-9** `Architecture.Tests` (NetArchTest): Domain refs nothing outward; App→Domain only; Infra/Api don't leak inward. *(subsumes DOM-16)* — *Satisfies:* NFR-013, ADR-0009. *Depends:* BE-1. *Done:* a deliberate bad `using` fails the suite (verified once).
+- ✅ **QA-9** `Architecture.Tests` (NetArchTest): Domain refs nothing outward; App→Domain only; Infra/Api don't leak inward. *(subsumes DOM-16)* — *Satisfies:* NFR-013, ADR-0009. *Depends:* BE-1. *Done:* a deliberate bad `using` fails the suite (verified once).
 
 ## Phase 2 — Domain (pure core)
 - ⬜ **DOM-1** Domain project skeleton, pure/framework-free. — *Satisfies:* NFR-005/006, ADR-0006. *Done:* no third-party/HttpClient/ASP.NET/JSON/DI/`DateTime`/`Random`/IO (static-usings check).
