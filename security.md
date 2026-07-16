@@ -169,7 +169,7 @@ any requirement. Structurally-absent classes (CSRF, sessions, token theft, IDOR
 ## 9. Residual risks to revisit next pass
 - **Client-IP trust behind a CDN/WAF** — limiter + PII-safe logging both depend on resolving the real client IP; revisit when deploy topology is chosen.
 - **Budget-guard concurrency & multi-node** — in-memory bucket is per-process; horizontal scaling multiplies real GitHub spend past NFR-008. Revisit at the Redis-swap point.
-- **Profile enumeration / scraping** — even rate-limited, the endpoint is a public profile→character oracle; the opt-out blocklist is the only subject control.
+- **Profile enumeration / scraping** — even rate-limited, the endpoint is a public profile→character oracle; the opt-out blocklist is the only subject control. To keep the opt-out from *itself* becoming an oracle, a **Blocked** outcome returns the same generic 404 as a nonexistent user (BE-11) — the endpoint can't be used to confirm that a specific account exists and has opted out. (Organizations/bots get a distinct "personal profiles only" 404 — they have no privacy interest.)
 - **GitHub as untrusted upstream** — model assumes GitHub returns well-formed data; revisit cert pinning if threat level rises.
 - **Future avatar/image proxy** — the biggest latent SSRF/DoS surface; any backend fetch of a GitHub URL must re-open this model.
 - **Markdown/rich-text rendering** — if a bio/README is ever rendered as HTML, re-open XSS; that is the one case that justifies DOMPurify, and only with CSP already in place.
