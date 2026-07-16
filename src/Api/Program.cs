@@ -22,7 +22,15 @@ builder.Services.Configure<ForwardedHeadersConfig>(builder.Configuration.GetSect
 builder.Services.AddProblemDetails();
 
 // BE-17: OpenAPI document generation (mapped only outside Production, below — SEC-026).
-builder.Services.AddOpenApi();
+// The document is the published FE↔BE contract (Phase 6): stable title/version so the
+// generated client types have a fixed identity.
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+{
+    document.Info.Title = "Rolls & Repos API";
+    document.Info.Version = "v1";
+    document.Info.Description = "Turns a public GitHub profile into a D&D character sheet.";
+    return Task.CompletedTask;
+}));
 
 // SEC-004: resolve the real client IP behind a proxy via an explicit allowlist. With
 // no known proxies (the default) a spoofed X-Forwarded-For is ignored, so it can't
