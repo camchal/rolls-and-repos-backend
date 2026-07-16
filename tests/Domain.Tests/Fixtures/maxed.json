@@ -1,0 +1,30 @@
+{
+  "name": "maxed",
+  "description": "Every metric at its calibration ceiling — proves v=Cmax→score 20, the top tier, and Level 20. FR-013, FR-050.",
+  "calibrationVersion": "v0-uncalibrated",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 2,
+    "contributionsLastYear": 10000,
+    "distinctLanguages": 15,
+    "accountAgeDays": 5475,
+    "longestStreakDays": 365,
+    "starsTop100": 50000,
+    "pullRequests": 2500,
+    "reviewsAndIssues": 2500,
+    "followers": 25000
+  },
+  "expected": {
+    "class": "Wizard",
+    "level": 20,
+    "overallRank": 5,
+    "abilities": {
+      "Str": { "value": 20, "tierIndex": 5 },
+      "Dex": { "value": 20, "tierIndex": 5 },
+      "Con": { "value": 20, "tierIndex": 5 },
+      "Int": { "value": 20, "tierIndex": 5 },
+      "Wis": { "value": 20, "tierIndex": 5 },
+      "Cha": { "value": 20, "tierIndex": 5 }
+    }
+  }
+}
