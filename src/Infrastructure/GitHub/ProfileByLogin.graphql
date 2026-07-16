@@ -1,0 +1,46 @@
+query ProfileByLogin($login: String!) {
+  repositoryOwner(login: $login) {
+    __typename
+    ... on User {
+      login
+      databaseId
+      avatarUrl
+      createdAt
+      followers {
+        totalCount
+      }
+      contributionsCollection {
+        totalPullRequestContributions
+        totalPullRequestReviewContributions
+        totalIssueContributions
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays {
+              date
+              contributionCount
+            }
+          }
+        }
+      }
+      repositories(
+        first: 100
+        ownerAffiliations: OWNER
+        isFork: false
+        orderBy: { field: STARGAZERS, direction: DESC }
+      ) {
+        nodes {
+          stargazerCount
+          primaryLanguage {
+            name
+          }
+        }
+      }
+    }
+    ... on Organization {
+      login
+      databaseId
+      avatarUrl
+    }
+  }
+}

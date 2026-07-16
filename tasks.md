@@ -67,14 +67,14 @@ Rule (ADR-0001).
 - ✅ **QA-7** Application lifecycle tests with fake ports (blocked / cache-hit / not-found / not-a-person / unavailable / success-writes-cache; + warm-hit blocklist authority). — *Satisfies:* FR-002/005/040, NFR-004, ADR-0004/0012. *Depends:* BE-4, QA-2.
 
 ## Phase 4 — Infrastructure (adapters)
-- ⬜ **BE-5** GitHub GraphQL response models (`internal`, never leak). — *Satisfies:* DR-001/002/004. *Depends:* BE-1.
-- ⬜ **BE-6** Map response → `ProfileSnapshot`: pre-compute age/window/streak, top-100 star sum, distinct languages, org/bot→not-a-person; STJ `MaxDepth` + max-byte limit. — *Satisfies:* DR-002/003/004, NFR-003/005, ADR-0006, FR-005, **SEC-006**. *Depends:* BE-5, DOM-2.
-- ⬜ **BE-7** `GitHubGraphQlClient : IGitHubProfileProvider` — one POST, login **only** as `$login` variable, token+User-Agent headers, outcomes (NotFound/NotAPerson/Unavailable) never throw, token never logged. — *Satisfies:* FR-001/002/005/006, DR-001/002/003, NFR-002, **SEC-001**. *Depends:* BE-2,5,6.
-- ⬜ **BE-8** `MemoryCharacterCache : ICharacterCache` — `IMemoryCache` with `SizeLimit`+`Size`, 30-min absolute TTL, keyed by normalized login. — *Satisfies:* NFR-003/008, FR-040, ADR-0003, **SEC-005**. *Depends:* BE-2.
-- ⬜ **BE-9** `ConfigBlocklist : IBlocklist` — config set of numeric ids, id-match only, empty config = nothing blocked. — *Satisfies:* NFR-004, FR-006, ADR-0003, **SEC-025**. *Depends:* BE-2.
-- ⬜ **SEC-T-2** GraphQL variable-parameterization test (injection-style login appears only as JSON-escaped variable; `.graphql` doc byte-identical). — *Controls:* SEC-001. *Depends:* BE-7.
-- ⬜ **SEC-T-6** STJ `MaxDepth` + `MaxResponseContentBufferSize` fail-safe on over-deep/oversized payload; `errors[]` handled. — *Controls:* SEC-006, SEC-011. *Depends:* BE-6,7.
-- ⬜ **SEC-T-13** SSRF guard: assert GraphQL endpoint is a non-user-derived constant and no outbound call targets a host other than `api.github.com` (avatars never fetched). — *Controls:* SEC-014, SEC-001. *Depends:* BE-7.
+- ✅ **BE-5** GitHub GraphQL response models (`internal`, never leak). — *Satisfies:* DR-001/002/004. *Depends:* BE-1.
+- ✅ **BE-6** Map response → `ProfileSnapshot`: pre-compute age/window/streak, top-100 star sum, distinct languages, org/bot→not-a-person; STJ `MaxDepth` + max-byte limit. — *Satisfies:* DR-002/003/004, NFR-003/005, ADR-0006, FR-005, **SEC-006**. *Depends:* BE-5, DOM-2.
+- ✅ **BE-7** `GitHubGraphQlClient : IGitHubProfileProvider` — one POST, login **only** as `$login` variable, token+User-Agent headers, outcomes (NotFound/NotAPerson/Unavailable) never throw, token never logged. — *Satisfies:* FR-001/002/005/006, DR-001/002/003, NFR-002, **SEC-001**. *Depends:* BE-2,5,6.
+- ✅ **BE-8** `MemoryCharacterCache : ICharacterCache` — `IMemoryCache` with `SizeLimit`+`Size`, 30-min absolute TTL, keyed by normalized login. — *Satisfies:* NFR-003/008, FR-040, ADR-0003, **SEC-005**. *Depends:* BE-2.
+- ✅ **BE-9** `ConfigBlocklist : IBlocklist` — config set of numeric ids, id-match only, empty config = nothing blocked. — *Satisfies:* NFR-004, FR-006, ADR-0003, **SEC-025**. *Depends:* BE-2.
+- ✅ **SEC-T-2** GraphQL variable-parameterization test (injection-style login appears only as JSON-escaped variable; `.graphql` doc byte-identical). — *Controls:* SEC-001. *Depends:* BE-7.
+- ✅ **SEC-T-6** STJ `MaxDepth` + `MaxResponseContentBufferSize` fail-safe on over-deep/oversized payload; `errors[]` handled. — *Controls:* SEC-006, SEC-011. *Depends:* BE-6,7.
+- ✅ **SEC-T-13** SSRF guard: assert GraphQL endpoint is a non-user-derived constant and no outbound call targets a host other than `api.github.com` (avatars never fetched). — *Controls:* SEC-014, SEC-001. *Depends:* BE-7.
 
 ## Phase 5 — Api / host
 - ⬜ **BE-10** Minimal endpoint `GET /api/character/{username}` (direct handler DI, no MediatR) + regex validation → 400 pre-upstream. — *Satisfies:* FR-001/004, NFR-009, ADR-0010, **SEC-012**. *Depends:* BE-4.
