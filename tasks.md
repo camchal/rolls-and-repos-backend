@@ -15,7 +15,7 @@ Rule (ADR-0001).
 
 ## Critical path (phases)
 ```
-0 Foundations ✅ → 1 Scaffold ✅ → 2 Domain → 3 Application → 4 Infrastructure
+0 Foundations ✅ → 1 Scaffold ✅ → 2 Domain ✅ → 3 Application → 4 Infrastructure
 → 5 Api/host → 6 Contract handoff → 7 Frontend → 8 CI integration
 (deferred: Calibration, Deploy · recurring: Threat-model pass)
 ```
@@ -40,25 +40,25 @@ Rule (ADR-0001).
 - ✅ **QA-9** `Architecture.Tests` (NetArchTest): Domain refs nothing outward; App→Domain only; Infra/Api don't leak inward. *(subsumes DOM-16)* — *Satisfies:* NFR-013, ADR-0009. *Depends:* BE-1. *Done:* a deliberate bad `using` fails the suite (verified once).
 
 ## Phase 2 — Domain (pure core)
-- ⬜ **DOM-1** Domain project skeleton, pure/framework-free. — *Satisfies:* NFR-005/006, ADR-0006. *Done:* no third-party/HttpClient/ASP.NET/JSON/DI/`DateTime`/`Random`/IO (static-usings check).
-- ⬜ **DOM-2** `ProfileSnapshot` immutable input (AccountId + integer-only, time-resolved metrics; nullable allowed). — *Satisfies:* FR-012, FR-006, FR-041, ADR-0003/0006. *Depends:* DOM-1.
-- ⬜ **DOM-3** Versioned calibration table (`Cmax` + `calibrationVersion`, flagged uncalibrated). — *Satisfies:* FR-014, FR-015. *Depends:* DOM-1. *Done:* changing a `Cmax` forces a version bump (table-consistency test).
-- ⬜ **DOM-4** Versioned rank-threshold table (`rankVersion`, ascending, count = length, no names/colors). — *Satisfies:* FR-050/054/055/056, ADR-0011. *Depends:* DOM-1.
-- ⬜ **DOM-5** `Normalizer` (log formula, single `AwayFromZero` round, null→0). — *Satisfies:* FR-013/013a/013c, NFR-005. *Depends:* DOM-3. *Done:* `v=0→3`, `v=Cmax→20`.
-- ⬜ **DOM-6** `AbilityScore` value object (3–20, driving metric, explanation, tierIndex). — *Satisfies:* FR-010/011/030. *Depends:* DOM-2.
-- ⬜ **DOM-7** Ability→Class map (STR→Fighter … CHA→Bard, total). — *Satisfies:* FR-020. *Depends:* DOM-1.
-- ⬜ **DOM-8** `AbilityScoreCalculator` (six scores; CON blends continuous `f(v)` then rounds once). — *Satisfies:* FR-010/012/013b/013c, NFR-005. *Depends:* DOM-5,6,2.
-- ⬜ **DOM-9** Invariant-culture explanation text (per-ability template). — *Satisfies:* FR-016/030. *Depends:* DOM-8. *Done:* byte-identical under non-English culture.
-- ⬜ **DOM-10** `ClassAssigner` + tie-break `INT>WIS>DEX>CHA>CON>STR`. — *Satisfies:* FR-020/021. *Depends:* DOM-7,8.
-- ⬜ **DOM-11** `LevelCalculator` (70/30 blend, floor 1). — *Satisfies:* FR-022/013b/023, NFR-005. *Depends:* DOM-5.
-- ⬜ **DOM-12** `RankCalculator` (tierIndex bucketing; overall = highest ability's tier; emits only tierIndex+rankVersion). — *Satisfies:* FR-050/051/052/055, ADR-0011. *Depends:* DOM-4,8,10.
-- ⬜ **DOM-13** `CharacterSheet` aggregate (scores+class+level+overall rank+versions). — *Satisfies:* FR-031/015/055/041. *Depends:* DOM-8..12.
-- ⬜ **QA-1** Golden-fixture harness + schema (anonymized numeric-only, version-tagged, PII-guard test). — *Satisfies:* NFR-006, FR-015/055. *Depends:* DOM-13.
-- ⬜ **QA-2** Golden fixtures: scores/class/level/tie-break/rounding/blend. — *Satisfies:* FR-010–013b, FR-020–022. *Depends:* QA-1, DOM-5,8,10,11.
-- ⬜ **QA-3** Fair-floor & empty-value fixtures (null→0→floor; zero-activity→Level 1; dignified lowest tier; org boundary). — *Satisfies:* FR-013c/003/023/054. *Depends:* QA-2.
-- ⬜ **QA-4** Monotonicity property test (score & tier non-decreasing in metric). — *Satisfies:* FR-013d/053, NFR-006. *Depends:* QA-2.
-- ⬜ **QA-5** Determinism test (same snapshot → byte-identical sheet; no clock/RNG). — *Satisfies:* FR-041, NFR-005. *Depends:* QA-2.
-- ⬜ **QA-6** Tier bucketing & version-stamp fixtures (count=table length; only tierIndex+rankVersion). — *Satisfies:* FR-050/051/052/055/056. *Depends:* QA-2.
+- ✅ **DOM-1** Domain project skeleton, pure/framework-free. — *Satisfies:* NFR-005/006, ADR-0006. *Done:* no third-party/HttpClient/ASP.NET/JSON/DI/`DateTime`/`Random`/IO (static-usings check).
+- ✅ **DOM-2** `ProfileSnapshot` immutable input (AccountId + integer-only, time-resolved metrics; nullable allowed). — *Satisfies:* FR-012, FR-006, FR-041, ADR-0003/0006. *Depends:* DOM-1.
+- ✅ **DOM-3** Versioned calibration table (`Cmax` + `calibrationVersion`, flagged uncalibrated). — *Satisfies:* FR-014, FR-015. *Depends:* DOM-1. *Done:* changing a `Cmax` forces a version bump (table-consistency test).
+- ✅ **DOM-4** Versioned rank-threshold table (`rankVersion`, ascending, count = length, no names/colors). — *Satisfies:* FR-050/054/055/056, ADR-0011. *Depends:* DOM-1.
+- ✅ **DOM-5** `Normalizer` (log formula, single `AwayFromZero` round, null→0). — *Satisfies:* FR-013/013a/013c, NFR-005. *Depends:* DOM-3. *Done:* `v=0→3`, `v=Cmax→20`.
+- ✅ **DOM-6** `AbilityScore` value object (3–20, driving metric, explanation, tierIndex). — *Satisfies:* FR-010/011/030. *Depends:* DOM-2.
+- ✅ **DOM-7** Ability→Class map (STR→Fighter … CHA→Bard, total). — *Satisfies:* FR-020. *Depends:* DOM-1.
+- ✅ **DOM-8** `AbilityScoreCalculator` (six scores; CON blends continuous `f(v)` then rounds once). — *Satisfies:* FR-010/012/013b/013c, NFR-005. *Depends:* DOM-5,6,2.
+- ✅ **DOM-9** Invariant-culture explanation text (per-ability template). — *Satisfies:* FR-016/030. *Depends:* DOM-8. *Done:* byte-identical under non-English culture.
+- ✅ **DOM-10** `ClassAssigner` + tie-break `INT>WIS>DEX>CHA>CON>STR`. — *Satisfies:* FR-020/021. *Depends:* DOM-7,8.
+- ✅ **DOM-11** `LevelCalculator` (70/30 blend, floor 1). — *Satisfies:* FR-022/013b/023, NFR-005. *Depends:* DOM-5.
+- ✅ **DOM-12** `RankCalculator` (tierIndex bucketing; overall = highest ability's tier; emits only tierIndex+rankVersion). — *Satisfies:* FR-050/051/052/055, ADR-0011. *Depends:* DOM-4,8,10.
+- ✅ **DOM-13** `CharacterSheet` aggregate (scores+class+level+overall rank+versions). — *Satisfies:* FR-031/015/055/041. *Depends:* DOM-8..12.
+- ✅ **QA-1** Golden-fixture harness + schema (anonymized numeric-only, version-tagged, PII-guard test). — *Satisfies:* NFR-006, FR-015/055. *Depends:* DOM-13.
+- ✅ **QA-2** Golden fixtures: scores/class/level/tie-break/rounding/blend. — *Satisfies:* FR-010–013b, FR-020–022. *Depends:* QA-1, DOM-5,8,10,11.
+- ✅ **QA-3** Fair-floor & empty-value fixtures (null→0→floor; zero-activity→Level 1; dignified lowest tier; org boundary). — *Satisfies:* FR-013c/003/023/054. *Depends:* QA-2.
+- ✅ **QA-4** Monotonicity property test (score & tier non-decreasing in metric). — *Satisfies:* FR-013d/053, NFR-006. *Depends:* QA-2.
+- ✅ **QA-5** Determinism test (same snapshot → byte-identical sheet; no clock/RNG). — *Satisfies:* FR-041, NFR-005. *Depends:* QA-2.
+- ✅ **QA-6** Tier bucketing & version-stamp fixtures (count=table length; only tierIndex+rankVersion). — *Satisfies:* FR-050/051/052/055/056. *Depends:* QA-2.
 
 ## Phase 3 — Application (use cases)
 - ⬜ **BE-2** Ports: `IGitHubProfileProvider`, `ICharacterCache`, `IBlocklist` (framework-free). — *Satisfies:* DR-001, NFR-003/004/008. *Depends:* BE-1, DOM-2.
