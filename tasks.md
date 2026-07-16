@@ -16,7 +16,7 @@ Rule (ADR-0001).
 ## Critical path (phases)
 ```
 0 Foundations ✅ → 1 Scaffold ✅ → 2 Domain ✅ → 3 Application ✅ → 4 Infrastructure ✅
-→ 5 Api/host (5a ✅ · 5b todo) → 6 Contract handoff → 7 Frontend → 8 CI integration
+→ 5 Api/host ✅ → 6 Contract handoff → 7 Frontend → 8 CI integration
 (deferred: Calibration, Deploy · recurring: Threat-model pass)
 ```
 
@@ -76,22 +76,22 @@ Rule (ADR-0001).
 - ✅ **SEC-T-6** STJ `MaxDepth` + `MaxResponseContentBufferSize` fail-safe on over-deep/oversized payload; `errors[]` handled. — *Controls:* SEC-006, SEC-011. *Depends:* BE-6,7.
 - ✅ **SEC-T-13** SSRF guard: assert GraphQL endpoint is a non-user-derived constant and no outbound call targets a host other than `api.github.com` (avatars never fetched). — *Controls:* SEC-014, SEC-001. *Depends:* BE-7.
 
-## Phase 5 — Api / host  *(5a runnable slice ✅ · 5b hardening todo)*
+## Phase 5 — Api / host ✅
 - ✅ **BE-10** Minimal endpoint `GET /api/character/{username}` (direct handler DI, no MediatR) + regex validation → 400 pre-upstream. — *Satisfies:* FR-001/004, NFR-009, ADR-0010, **SEC-012**. *Depends:* BE-4. *Done:* `CharacterEndpoint` maps the route; source-generated grammar regex + length-cap reject bad input with 400 before any fetch (`UsernameValidationTests`).
 - ✅ **BE-11** `GenerateResult`→HTTP: 200 / 404 / 503 with RFC-7807 ProblemDetails; 500 via exception handler, no leak; only layer knowing HTTP. — *Satisfies:* FR-002/005/040, NFR-004, ADR-0004, **SEC-007**. *Depends:* BE-10, BE-3. *Done:* exhaustive `switch` over the union → `Results.Ok`/`Results.Problem`; `AddProblemDetails` + `UseExceptionHandler` (non-dev). Blocked returns the *same* generic 404 as NotFound (opt-out indistinguishability, SEC-025).
 - ✅ **BE-12** DI composition root + fail-fast PAT (user-secrets/env, never appsettings; throw if missing). — *Satisfies:* NFR-002/013, ADR-0008/0010, **SEC-002**. *Depends:* BE-4,7,8,9. *Done:* `AddCharacterSheetInfrastructure` binds options + `ValidateOnStart` on a non-empty token; `UserSecretsId` set on Api; startup throws when the token is missing (`FailFastConfigurationTests`).
 - ✅ **BE-13** Typed `HttpClient` via factory + Polly: timeout, retry 5xx/429 only, honor `Retry-After`, never 404, capped. — *Satisfies:* NFR-008, FR-040, **SEC-011**. *Depends:* BE-7,12. *Done:* `AddHttpClient<IGitHubProfileProvider,GitHubGraphQlClient>` + `AddResilienceHandler` (Polly v8: exponential+jitter retry on 5xx/429/transport only, `ShouldRetryAfterHeader`), 15s overall timeout + 2 MiB buffer cap.
-- ⬜ **BE-14** Two-layer rate limiting: per-IP `RateLimiter` + concurrency cap + atomic global GitHub-budget bucket → cache-or-503. — *Satisfies:* NFR-010/008, ADR-0007, **SEC-003**. *Depends:* BE-10,12.
-- ⬜ **BE-15** HTTPS redirection + HSTS (non-dev) + CORS config allowlist, no credentials. — *Satisfies:* NFR-011, **SEC-008, SEC-009**. *Depends:* BE-12.
-- ⬜ **BE-16** Structured logging, operational fields only, no PII/token/bodies. — *Satisfies:* NFR-012/001/002, **SEC-010**. *Depends:* BE-12.
-- ⬜ **BE-17** `/health` + OpenAPI doc (200 DTO + 400/404/503 ProblemDetails schema). — *Satisfies:* NFR-012, FR-002, plan §5. *Depends:* BE-12.
+- ✅ **BE-14** Two-layer rate limiting: per-IP `RateLimiter` + concurrency cap + atomic global GitHub-budget bucket → cache-or-503. — *Satisfies:* NFR-010/008, ADR-0007, **SEC-003**. *Depends:* BE-10,12. *Done:* per-IP fixed-window + global concurrency limiter (Api); `GitHubBudget` atomic windowed guard + `BudgetedGitHubProfileProvider` decorator → Unavailable→503 without spending quota (Infra).
+- ✅ **BE-15** HTTPS redirection + HSTS (non-dev) + CORS config allowlist, no credentials. — *Satisfies:* NFR-011, **SEC-008, SEC-009**. *Depends:* BE-12. *Done:* `UseHsts`+`UseHttpsRedirection` (non-dev, HttpsPort 443); config-driven CORS allowlist, never `AllowCredentials` (`TransportAndCorsTests`).
+- ✅ **BE-16** Structured logging, operational fields only, no PII/token/bodies. — *Satisfies:* NFR-012/001/002, **SEC-010**. *Depends:* BE-12. *Done:* one structured log per request (outcome/status/elapsed) keyed on a login *hash*, never the login/token/body (`LoggingTests`).
+- ✅ **BE-17** `/health` + OpenAPI doc (200 DTO + 400/404/503 ProblemDetails schema). — *Satisfies:* NFR-012, FR-002, plan §5. *Depends:* BE-12. *Done:* `/health`→200; `AddOpenApi`/`MapOpenApi` with `.Produces`/`.ProducesProblem` metadata, mapped only outside Production (`OpenApiAndHealthTests`).
 - ✅ **QA-8** Api status-mapping tests (404 not-found/blocked/not-a-person; 503 unavailable; 500 no-leak; 400 invalid; HTTP only in Api). — *Satisfies:* FR-002/005/040, NFR-004/012, ADR-0004. *Depends:* BE-11. *Done:* `StatusMappingTests` (200/404/503/500-no-leak) + `UsernameValidationTests` (400); "HTTP only in Api" already enforced by the dependency-rule tests.
-- ⬜ **SEC-T-1** Secret fail-fast + no-secret/PII-in-logs test across all paths. — *Controls:* SEC-002, SEC-010. *Depends:* BE-12,16.
+- ✅ **SEC-T-1** Secret fail-fast + no-secret/PII-in-logs test across all paths. — *Controls:* SEC-002, SEC-010. *Depends:* BE-12,16. *Done:* fail-fast in `FailFastConfigurationTests`; `LoggingTests` asserts the login/token/`Bearer` never appear in logs across found/not-found/unavailable/invalid paths.
 - ✅ **SEC-T-3** Username regex + ReDoS-safe compile (`Compiled`+`matchTimeout`, length-cap first; 40+ char returns 400 fast, no GitHub call). — *Controls:* SEC-012, SEC-020. *Depends:* BE-10. *Done:* `UsernameValidationTests` proves invalid/over-length input 400s with `FetchCount == 0`; regex is `[GeneratedRegex]` (compile-time) with `matchTimeoutMilliseconds: 100`; mutation-verified load-bearing. *(SEC-020 is a frontend control — tracked in the FE repo.)*
-- ⬜ **SEC-T-4** Rate-limiter + budget-guard concurrency test (atomic, no oversell; IP-rotation can't beat global ceiling). — *Controls:* SEC-003. *Depends:* BE-14.
-- ⬜ **SEC-T-5** `ForwardedHeaders` allowlist; spoofed `X-Forwarded-For` doesn't fool limiter/logging. — *Controls:* SEC-004. *Depends:* BE-14,16.
-- ⬜ **SEC-T-7** Prod no-leak 500 test + OpenAPI/Swagger returns 404 in Production. — *Controls:* SEC-007, SEC-026. *Depends:* BE-11,17.
-- ⬜ **SEC-T-8** Transport/CORS/cache-cap hardening test (HSTS present; only allowlisted origins; no `Allow-Credentials`; eviction+TTL verified). — *Controls:* SEC-005, SEC-008, SEC-009. *Depends:* BE-8,15.
+- ✅ **SEC-T-4** Rate-limiter + budget-guard concurrency test (atomic, no oversell; IP-rotation can't beat global ceiling). — *Controls:* SEC-003. *Depends:* BE-14. *Done:* `GitHubBudgetTests` fires 1,000 concurrent acquires against a limit of 100 → exactly 100 granted (no oversell); the ceiling is global (no IP dimension). Per-IP 429 in `RateLimitTests`.
+- ✅ **SEC-T-5** `ForwardedHeaders` allowlist; spoofed `X-Forwarded-For` doesn't fool limiter/logging. — *Controls:* SEC-004. *Depends:* BE-14,16. *Done:* `RateLimitTests` rotates a spoofed `X-Forwarded-For` and is still limited (header ignored with no trusted proxy). **Fixed a footgun:** clearing both proxy lists makes the middleware trust *all* XFF — now XFF is honoured only when a proxy allowlist is configured.
+- ✅ **SEC-T-7** Prod no-leak 500 test + OpenAPI/Swagger returns 404 in Production. — *Controls:* SEC-007, SEC-026. *Depends:* BE-11,17. *Done:* prod 500 no-leak in `StatusMappingTests`; `OpenApiAndHealthTests` proves `/openapi/v1.json` is 200 outside Production and 404 in Production.
+- ✅ **SEC-T-8** Transport/CORS/cache-cap hardening test (HSTS present; only allowlisted origins; no `Allow-Credentials`; eviction+TTL verified). — *Controls:* SEC-005, SEC-008, SEC-009. *Depends:* BE-8,15. *Done:* `TransportAndCorsTests` (HSTS header, http→https redirect, allowlisted-only CORS, no credentials); TTL expiry in `MemoryCharacterCacheTtlTests`; entry-cap Size in `MemoryCharacterCacheTests`.
 - ✅ **SEC-T-9** Blocklist-authority ordering test with `ConfigBlocklist` (blocked id refused on the resolved identity before any sheet is served/derived, warm or cold; rename can't evade, ADR-0012). — *Controls:* SEC-025. *Depends:* BE-4,9, QA-7. *Done:* `BlocklistOrderingTests` drives the real `ConfigBlocklist` end-to-end — cold + warm-cache refusal (no sheet served, provider un-called on warm hit) + indistinguishable-from-NotFound; mutation-verified the warm-path guard bites.
 
 ## Phase 6 — Contract handoff

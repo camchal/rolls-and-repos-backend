@@ -178,3 +178,4 @@ any requirement. Structurally-absent classes (CSRF, sessions, token theft, IDOR
 | Pass | Date | Scope | Notes |
 |------|------|-------|-------|
 | 1 | 2026-07-15 | OWASP Top 10 · React · .NET · dependency minimalism | Initial model. Found cache-key doc inconsistency (reconciled). Biggest real risks: GraphQL injection, token-budget DoS, GitHub-string XSS, npm supply-chain. |
+| 2 | 2026-07-16 | Phase 5b API hardening (BE-14..17, SEC-T-1/4/5/7/8) | Implemented rate-limiting, transport/CORS, logging, OpenAPI. **Found & fixed an `X-Forwarded-For` footgun (SEC-004):** clearing both `KnownProxies` and `KnownIPNetworks` makes ASP.NET's ForwardedHeaders trust *all* proxies — now `X-Forwarded-*` is honoured only when a proxy allowlist is configured, else ignored. Pinned transitive `Microsoft.OpenApi` off 2.0.0 → 2.7.5 (GHSA-v5pm-xwqc-g5wc / NU1903), keeping the audit gate green. |
