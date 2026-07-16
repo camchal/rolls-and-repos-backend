@@ -175,27 +175,34 @@ frontend/
 
 ## 5. The contract (FE ↔ BE boundary)
 
-`GET /api/character/{username}` → `200`:
+`GET /api/character/{username}` → `200` (the flat `CharacterSheetDto`; the authoritative
+shape is the published `contract/openapi.v1.json`):
 ```jsonc
 {
-  "subject":     { "login": "octocat", "name": "The Octocat", "avatarUrl": "..." },
-  "level":       7,
-  "class":       "Wizard",
-  "overallRank": { "tierIndex": 5 },            // tier of the highest ability
+  "accountId":   583231,                         // GitHub's immutable numeric id
+  "login":       "octocat",
+  "avatarUrl":   "https://avatars.githubusercontent.com/u/583231",
   "abilities": [
-    { "name": "INT", "value": 17, "tierIndex": 5, "explanation": "12,400 stars across top repos" }
+    { "ability": "INT", "value": 17, "drivingMetric": "StarsTop100",
+      "explanation": "12,400 stars across top repos", "tierIndex": 5 }
     // ... 6 total
   ],
+  "class":              "Wizard",
+  "level":              7,
+  "overallRank":        5,                        // tierIndex of the highest ability
   "calibrationVersion": "v0-uncalibrated",
   "rankVersion":        "v0"
 }
 ```
 Note: the backend emits only `tierIndex` — never a color, effect, or tier name.
 The frontend maps `tierIndex` → visual treatment via its rank-theme map (ADR-0011).
-- `404` → user not found or blocked (FR-002, NFR-004).
+- `404` → user not found, opted-out, or not a personal profile (FR-002/005, NFR-004).
+  Blocked is returned as the *same* generic 404 as not-found (SEC-025).
 - `503` → upstream unavailable, no cache (FR-040).
-- Backend emits OpenAPI; frontend generates `types.ts` from it → one contract,
-  no drift.
+- `400` → username fails GitHub's grammar (FR-004). Error bodies are RFC-7807
+  ProblemDetails.
+- Backend publishes OpenAPI (`contract/openapi.v1.json`); frontend generates `types.ts`
+  from it → one contract, drift-gated in CI (Phase 6 CONTRACT, FE-2).
 
 ---
 

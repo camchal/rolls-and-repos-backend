@@ -1,0 +1,24 @@
+name: contract
+
+# The published OpenAPI document (contract/openapi.v1.json) is the FE↔BE contract.
+# This regenerates it from the code and fails if the committed file has drifted.
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  openapi-drift:
+    name: OpenAPI contract drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Regenerate the OpenAPI contract from the code
+        run: |
+          UPDATE_CONTRACT=1 dotnet test tests/Api.Tests/Api.Tests.csproj \
+            --filter "FullyQualifiedName~OpenApiContract" --nologo
+      - name: Fail if the committed contract drifted
+        run: git diff --exit-code contract/openapi.v1.json

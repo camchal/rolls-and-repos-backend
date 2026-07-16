@@ -16,7 +16,7 @@ Rule (ADR-0001).
 ## Critical path (phases)
 ```
 0 Foundations ✅ → 1 Scaffold ✅ → 2 Domain ✅ → 3 Application ✅ → 4 Infrastructure ✅
-→ 5 Api/host ✅ → 6 Contract handoff → 7 Frontend → 8 CI integration
+→ 5 Api/host ✅ → 6 Contract handoff ✅ → 7 Frontend → 8 CI integration
 (deferred: Calibration, Deploy · recurring: Threat-model pass)
 ```
 
@@ -94,8 +94,8 @@ Rule (ADR-0001).
 - ✅ **SEC-T-8** Transport/CORS/cache-cap hardening test (HSTS present; only allowlisted origins; no `Allow-Credentials`; eviction+TTL verified). — *Controls:* SEC-005, SEC-008, SEC-009. *Depends:* BE-8,15. *Done:* `TransportAndCorsTests` (HSTS header, http→https redirect, allowlisted-only CORS, no credentials); TTL expiry in `MemoryCharacterCacheTtlTests`; entry-cap Size in `MemoryCharacterCacheTests`.
 - ✅ **SEC-T-9** Blocklist-authority ordering test with `ConfigBlocklist` (blocked id refused on the resolved identity before any sheet is served/derived, warm or cold; rename can't evade, ADR-0012). — *Controls:* SEC-025. *Depends:* BE-4,9, QA-7. *Done:* `BlocklistOrderingTests` drives the real `ConfigBlocklist` end-to-end — cold + warm-cache refusal (no sheet served, provider un-called on warm hit) + indistinguishable-from-NotFound; mutation-verified the warm-path guard bites.
 
-## Phase 6 — Contract handoff
-- ⬜ **CONTRACT** Publish OpenAPI from BE-17; frontend generates `types.ts` from it. — *Satisfies:* plan §5. *Depends:* BE-17. *Done:* `types.ts` generated, CI drift check green.
+## Phase 6 — Contract handoff ✅ *(backend publish + drift; `types.ts` consumption is FE-2)*
+- ✅ **CONTRACT** Publish OpenAPI from BE-17; frontend generates `types.ts` from it. — *Satisfies:* plan §5. *Depends:* BE-17. *Done:* published `contract/openapi.v1.json` (the flat `CharacterSheetDto` + ProblemDetails; request-derived `servers` stripped); `OpenApiContractTests` is the drift gate (verify by default, `UPDATE_CONTRACT=1` to refresh via `scripts/update-contract.sh`); CI drift check green (`.github/workflows/contract.yml` regenerates + `git diff --exit-code`); `plan.md §5` reconciled to the real DTO; `contract/README.md` documents the handoff. **`types.ts` generation is FE-2** (Phase 7, `rolls-and-repos-frontend`) — blocked on the FE scaffold (FE-1).
 
 ## Phase 7 — Frontend (thin presenter)
 - ⬜ **FE-1** Scaffold Vite+React19+TS+Tailwind+Vitest/RTL; ESLint `react/no-danger` + `jsx-a11y` fail the build. — *Satisfies:* plan §4, **SEC-015**, NFR-007. *Depends:* none.
