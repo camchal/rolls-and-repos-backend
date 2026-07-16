@@ -120,12 +120,15 @@ Seven principles this project leans on:
 ```
 GET /api/character/{user}
   → Api endpoint (thin: validate, call handler)
-    → GenerateCharacterSheetHandler
-        1. IBlocklist.IsBlocked?          (NFR-004) → 404-style if blocked
-        2. ICharacterCache.TryGet?        (NFR-008) → return if hit
-        3. IGitHubProfileProvider.Fetch → ProfileSnapshot   (DR-001..004)
-        4. Domain services derive CharacterSheet            (FR-010..023)
-        5. ICharacterCache.Set(ttl)
+    → GenerateCharacterSheetHandler   (ADR-0012: blocklist authoritative on the resolved id)
+        1. normalize login (trim + invariant lowercase)     (NFR-003, FR-004)
+        2. ICharacterCache.TryGet(login)? (NFR-008) → on hit, IBlocklist.IsBlocked(cached id)?
+                                                       → 404-style if blocked, else return
+        3. IGitHubProfileProvider.Fetch → ProfileSnapshot (+ id, type)   (DR-001..004)
+        4. IBlocklist.IsBlocked(id)?      (NFR-004, SEC-025) → 404-style if blocked
+        5. non-User account?              (FR-005, ADR-0005) → personal-profiles-only
+        6. Domain services derive CharacterSheet            (FR-010..023)
+        7. ICharacterCache.Set(login)     (adapter owns TTL)
       → CharacterSheetDto
   → JSON response
 ```

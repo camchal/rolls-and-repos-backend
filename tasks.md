@@ -61,10 +61,10 @@ Rule (ADR-0001).
 - ✅ **QA-6** Tier bucketing & version-stamp fixtures (count=table length; only tierIndex+rankVersion). — *Satisfies:* FR-050/051/052/055/056. *Depends:* QA-2.
 
 ## Phase 3 — Application (use cases)
-- ⬜ **BE-2** Ports: `IGitHubProfileProvider`, `ICharacterCache`, `IBlocklist` (framework-free). — *Satisfies:* DR-001, NFR-003/004/008. *Depends:* BE-1, DOM-2.
-- ⬜ **BE-3** `GenerateResult` union (`Success|NotFound|Blocked|Unavailable|NotAPerson`) + `CharacterSheetDto` + hand-written `ToDto`. — *Satisfies:* FR-002/005/040, ADR-0004. *Depends:* BE-1, DOM-13.
-- ⬜ **BE-4** `GenerateCharacterSheetHandler` orchestration: blocklist→cache→fetch→derive→cache (normalize login once; id-keyed blocklist; framework-free). — *Satisfies:* FR-006/040/041, NFR-003/004/005, **SEC-025**. *Depends:* BE-2,3, DOM services.
-- ⬜ **QA-7** Application lifecycle tests with fake ports (blocked / cache-hit / not-found / not-a-person / unavailable / success-writes-cache). — *Satisfies:* FR-002/005/040, NFR-004, ADR-0004. *Depends:* BE-4, QA-2.
+- ✅ **BE-2** Ports: `IGitHubProfileProvider`, `ICharacterCache`, `IBlocklist` (framework-free). — *Satisfies:* DR-001, NFR-003/004/008. *Depends:* BE-1, DOM-2.
+- ✅ **BE-3** `GenerateResult` union (`Success|NotFound|Blocked|Unavailable|NotAPerson`) + `CharacterSheetDto` + hand-written `ToDto`. — *Satisfies:* FR-002/005/040, ADR-0004. *Depends:* BE-1, DOM-13.
+- ✅ **BE-4** `GenerateCharacterSheetHandler` orchestration: cache→fetch→blocklist(id)→not-a-person→derive→cache (normalize login once; blocklist authoritative on the resolved id, ADR-0012; framework-free). — *Satisfies:* FR-006/040/041, NFR-003/004/005, **SEC-025**, ADR-0012. *Depends:* BE-2,3, DOM services.
+- ✅ **QA-7** Application lifecycle tests with fake ports (blocked / cache-hit / not-found / not-a-person / unavailable / success-writes-cache; + warm-hit blocklist authority). — *Satisfies:* FR-002/005/040, NFR-004, ADR-0004/0012. *Depends:* BE-4, QA-2.
 
 ## Phase 4 — Infrastructure (adapters)
 - ⬜ **BE-5** GitHub GraphQL response models (`internal`, never leak). — *Satisfies:* DR-001/002/004. *Depends:* BE-1.
@@ -92,7 +92,7 @@ Rule (ADR-0001).
 - ⬜ **SEC-T-5** `ForwardedHeaders` allowlist; spoofed `X-Forwarded-For` doesn't fool limiter/logging. — *Controls:* SEC-004. *Depends:* BE-14,16.
 - ⬜ **SEC-T-7** Prod no-leak 500 test + OpenAPI/Swagger returns 404 in Production. — *Controls:* SEC-007, SEC-026. *Depends:* BE-11,17.
 - ⬜ **SEC-T-8** Transport/CORS/cache-cap hardening test (HSTS present; only allowlisted origins; no `Allow-Credentials`; eviction+TTL verified). — *Controls:* SEC-005, SEC-008, SEC-009. *Depends:* BE-8,15.
-- ⬜ **SEC-T-9** Blocklist-first ordering test (blocked id refused before cache/fetch; rename can't evade). — *Controls:* SEC-025. *Depends:* BE-4,9, QA-7.
+- ⬜ **SEC-T-9** Blocklist-authority ordering test with `ConfigBlocklist` (blocked id refused on the resolved identity before any sheet is served/derived, warm or cold; rename can't evade, ADR-0012). — *Controls:* SEC-025. *Depends:* BE-4,9, QA-7.
 
 ## Phase 6 — Contract handoff
 - ⬜ **CONTRACT** Publish OpenAPI from BE-17; frontend generates `types.ts` from it. — *Satisfies:* plan §5. *Depends:* BE-17. *Done:* `types.ts` generated, CI drift check green.

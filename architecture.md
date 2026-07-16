@@ -49,8 +49,9 @@ Consequences we rely on:
   `IGitHubProfileProvider`, `ICharacterCache`, `IBlocklist`.
 - **May depend on:** Domain only.
 - **Owns the orchestration**, not the mechanism: it decides the *order*
-  (blocklist → cache → fetch → derive → cache), but delegates each mechanism to
-  a port.
+  (cache → fetch → blocklist → not-a-person → derive → cache), but delegates each
+  mechanism to a port. The id-keyed blocklist is checked on the *resolved* numeric
+  id and stays authoritative even over a warm cache hit (ADR-0012).
 - **Rule:** depends on abstractions, never on concrete infrastructure.
 
 ### Infrastructure (adapters)
@@ -76,7 +77,7 @@ Consequences we rely on:
 |---|---|---|
 | `IGitHubProfileProvider` | `GitHubGraphQlClient` | one GraphQL call → `ProfileSnapshot` |
 | `ICharacterCache` | `MemoryCharacterCache` | get/set by login with TTL |
-| `IBlocklist` | `ConfigBlocklist` | is this login opted out? |
+| `IBlocklist` | `ConfigBlocklist` | is this numeric id opted out? (ADR-0012) |
 
 To test the use case, substitute in-memory fakes for all three — no network, no
 timers, fully deterministic.
