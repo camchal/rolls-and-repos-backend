@@ -23,6 +23,7 @@ Superseded.
 | [0009](0009-enforce-dependency-rule-with-tests.md) | Enforce the dependency rule with a NetArchTest suite | maintainability |
 | [0010](0010-no-mediatr-direct-di.md) | No MediatR — inject the handler directly | simplicity |
 | [0011](0011-rank-score-look-separation.md) | Separate Score / Rank / Look; backend emits only tierIndex | maintainability |
+| [0012](0012-blocklist-authoritative-on-resolved-id.md) | Cache by login; blocklist by numeric id, authoritative on the resolved identity | security |
 
 ## Adopted defaults (no ADR needed — the recommendation was obvious)
 - **Rounding:** `MidpointRounding.AwayFromZero`, stated once in `Normalizer`.
@@ -35,7 +36,7 @@ Superseded.
 - **Secrets:** user-secrets (dev) / env var (prod); never in appsettings or the client bundle.
 - **Transport:** HTTPS + HSTS; TLS terminated by the host.
 - **CORS:** explicit origin allowlist from config; no credentials.
-- **Cache:** `IMemoryCache`, 30-min TTL, `SizeLimit` + entry cap, keyed by numeric id.
+- **Cache:** `IMemoryCache`, 30-min TTL, `SizeLimit` + entry cap, keyed by normalized login (the numeric id travels inside the cached DTO — ADR-0012).
 - **Resilience:** Polly — retry only 5xx/429, honor `Retry-After`, cap attempts, add timeout + circuit breaker; never retry 404.
 - **Partial GitHub data:** map missing fields to the fair floor + a `partial` flag; 503 only on total upstream failure.
 - **Async:** `CancellationToken` on all IO ports/handler; Domain stays synchronous.

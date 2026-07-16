@@ -156,7 +156,7 @@ any requirement. Structurally-absent classes (CSRF, sessions, token theft, IDOR
 | SEC-022 | Frontend SCA gate (`npm ci` + `npm audit`), High/Critical fails — *CI done* | ci | MED |
 | SEC-023 | Clickjacking: `frame-ancestors 'none'` on SharePage (folded into CSP) | frontend | LOW |
 | SEC-024 | `referrerpolicy="no-referrer"` + `loading="lazy"` on avatar `<img>` | frontend | LOW |
-| SEC-025 | Opt-out blocklist checked FIRST, keyed on numeric id (not login) | app+domain | HIGH |
+| SEC-025 | Opt-out blocklist keyed on numeric id (not login); first gate on the resolved identity, authoritative even over a warm cache hit — rename can't evade (ADR-0012) | app | HIGH |
 | SEC-026 | OpenAPI/Swagger disabled/locked in Production | api | MED |
 
 ## 8. Action items from Pass 1 (feed into requirements & tasks)
