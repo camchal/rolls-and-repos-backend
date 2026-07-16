@@ -42,6 +42,8 @@ public static class DependencyInjection
             configuration.GetSection(MemoryCharacterCacheOptions.SectionName));
         services.Configure<BlocklistOptions>(
             configuration.GetSection(BlocklistOptions.SectionName));
+        services.Configure<GitHubBudgetOptions>(
+            configuration.GetSection(GitHubBudgetOptions.SectionName));
 
         // The Domain is time-free (ADR-0006); the one real clock lives here and is
         // injected into the adapter that stamps time-derived quantities.
@@ -52,8 +54,12 @@ public static class DependencyInjection
         services.AddSingleton<ICharacterCache, MemoryCharacterCache>();
         services.AddSingleton<IBlocklist, ConfigBlocklist>();
 
+        // The scarce shared token quota is capped by a single process-wide guard
+        // (ADR-0007); per-IP rotation can't push past it.
+        services.AddSingleton<GitHubBudget>();
+
         services
-            .AddHttpClient<IGitHubProfileProvider, GitHubGraphQlClient>(static client =>
+            .AddHttpClient<GitHubGraphQlClient>(static client =>
             {
                 // An overall cap across all retries; a fired timeout surfaces as a
                 // TaskCanceledException the client already maps to Unavailable (FR-040).
@@ -72,6 +78,11 @@ public static class DependencyInjection
                     // Left at its default (true): the delay honours a Retry-After header
                     // when GitHub sends one (SEC-011, NFR-008).
                 }));
+
+        // The port the handler sees is the budget-guarded decorator around the client.
+        services.AddTransient<IGitHubProfileProvider>(static sp => new BudgetedGitHubProfileProvider(
+            sp.GetRequiredService<GitHubGraphQlClient>(),
+            sp.GetRequiredService<GitHubBudget>()));
 
         return services;
     }

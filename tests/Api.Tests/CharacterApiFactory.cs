@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace Api.Tests;
 
@@ -22,17 +23,23 @@ internal sealed class CharacterApiFactory : WebApplicationFactory<Program>
     private readonly long[] _blockedAccountIds;
     private readonly string _environment;
     private readonly string _token;
+    private readonly IReadOnlyDictionary<string, string?>? _settings;
+    private readonly ILoggerProvider? _loggerProvider;
 
     public CharacterApiFactory(
         IGitHubProfileProvider provider,
         long[]? blockedAccountIds = null,
         string environment = "Development", // == Environments.Development (not a const, so inlined)
-        string token = "test-token")        // "" forces the fail-fast PAT path (SEC-002)
+        string token = "test-token",        // "" forces the fail-fast PAT path (SEC-002)
+        IReadOnlyDictionary<string, string?>? settings = null, // extra config (Cors/RateLimit/…)
+        ILoggerProvider? loggerProvider = null)                // capture logs (SEC-T-1)
     {
         _provider = provider;
         _blockedAccountIds = blockedAccountIds ?? [];
         _environment = environment;
         _token = token;
+        _settings = settings;
+        _loggerProvider = loggerProvider;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -54,8 +61,21 @@ internal sealed class CharacterApiFactory : WebApplicationFactory<Program>
                     _blockedAccountIds[i].ToString(CultureInfo.InvariantCulture);
             }
 
+            if (_settings is not null)
+            {
+                foreach (var (key, value) in _settings)
+                {
+                    settings[key] = value;
+                }
+            }
+
             config.AddInMemoryCollection(settings);
         });
+
+        if (_loggerProvider is not null)
+        {
+            builder.ConfigureLogging(logging => logging.AddProvider(_loggerProvider));
+        }
 
         builder.ConfigureServices(services =>
         {
