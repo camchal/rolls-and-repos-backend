@@ -1,0 +1,25 @@
+{
+  "name": "tie-break-wis-over-dex",
+  "description": "DEX and WIS both max out (20) while others floor. The class tie-break INT>WIS>DEX>CHA>CON>STR must pick WIS (Cleric) over DEX. FR-020, FR-021.",
+  "calibrationVersion": "v0-uncalibrated",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 3,
+    "distinctLanguages": 15,
+    "pullRequests": 2500,
+    "reviewsAndIssues": 2500
+  },
+  "expected": {
+    "class": "Cleric",
+    "level": 1,
+    "overallRank": 5,
+    "abilities": {
+      "Str": { "value": 3, "tierIndex": 0 },
+      "Dex": { "value": 20, "tierIndex": 5 },
+      "Con": { "value": 3, "tierIndex": 0 },
+      "Int": { "value": 3, "tierIndex": 0 },
+      "Wis": { "value": 20, "tierIndex": 5 },
+      "Cha": { "value": 3, "tierIndex": 0 }
+    }
+  }
+}
