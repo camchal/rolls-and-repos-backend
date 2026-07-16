@@ -16,7 +16,7 @@ Rule (ADR-0001).
 ## Critical path (phases)
 ```
 0 Foundations ✅ → 1 Scaffold ✅ → 2 Domain ✅ → 3 Application ✅ → 4 Infrastructure ✅
-→ 5 Api/host ✅ → 6 Contract handoff ✅ → 7 Frontend → 8 CI integration
+→ 5 Api/host ✅ → 6 Contract handoff ✅ → 7 Frontend → 8 CI integration (backend ✅)
 (deferred: Calibration, Deploy · recurring: Threat-model pass)
 ```
 
@@ -115,8 +115,8 @@ Rule (ADR-0001).
 - ⬜ **FE-15** Vitest+RTL suite incl. inert-`<script>`-name XSS test *(covers QA-10/11/12)*. — *Satisfies:* FR-002/003/040, NFR-007, **SEC-015, SEC-021**. *Depends:* FE-5,6,9,10,11,14.
 - ⬜ **FE-16** Frontend dep+bundle CI gate (`npm ci`+`npm audit`; grep bundle for token patterns; no prod source maps). — *Satisfies:* **SEC-019, SEC-022**. *Depends:* FE-1.
 
-## Phase 8 — CI integration
-- ⬜ **QA-13** CI runs all suites on push (Domain/Application/Api/Architecture + frontend Vitest) as required checks; OpenAPI+types drift gate; any failure fails build. — *Satisfies:* NFR-006/013. *Depends:* all test tasks.
+## Phase 8 — CI integration 🔷 *(backend CI ✅ · frontend gates pending Phase 7)*
+- 🔷 **QA-13** CI runs all suites on push (Domain/Application/Api/Architecture + frontend Vitest) as required checks; OpenAPI+types drift gate; any failure fails build. — *Satisfies:* NFR-006/013. *Depends:* all test tasks. *Done (backend):* `.github/workflows/ci.yml` builds warnings-as-errors + runs every .NET suite on push (any failure fails the build); coverage collected on all but Architecture.Tests (the Coverlet↔purity gotcha); OpenAPI drift gate live in `contract.yml`. *Remaining (Phase 7):* wire the frontend Vitest suite + the `types.ts` drift gate. *Blocked by plan:* branch-protection "required checks" is unavailable on the free private-repo plan — the workflows provide the enforcement mechanism.
 
 ---
 
