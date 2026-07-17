@@ -37,4 +37,5 @@ public sealed record AbilityScoreDto(
     string Explanation,
     int TierIndex,
     bool Unmeasurable = false,
-    bool Partial = false);
+    bool Partial = false,
+    bool Eternal = false);

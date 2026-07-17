@@ -111,6 +111,10 @@
           "partial": {
             "type": "boolean",
             "default": false
+          },
+          "eternal": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

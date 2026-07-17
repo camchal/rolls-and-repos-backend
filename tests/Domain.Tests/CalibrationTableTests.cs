@@ -14,13 +14,13 @@ public sealed class CalibrationTableTests
 {
     private static readonly IReadOnlyDictionary<Metric, int> ExpectedCeilings = new Dictionary<Metric, int>
     {
-        [Metric.Contributions]     = 17_000,
-        [Metric.DistinctLanguages] = 28,
-        [Metric.AccountAgeDays]    = 34_000,
-        [Metric.LongestStreakDays] = 610,
-        [Metric.StarsTop100]       = 200,
-        [Metric.Engagement]        = 3_600,
-        [Metric.Followers]         = 82,
+        [Metric.Contributions]     = 14_000,
+        [Metric.DistinctLanguages] = 49,
+        [Metric.AccountAgeDays]    = 39_000,
+        [Metric.LongestStreakDays] = 509,
+        [Metric.StarsTop100]       = 440,
+        [Metric.Engagement]        = 2_900,
+        [Metric.Followers]         = 180,
     };
 
     [Fact]

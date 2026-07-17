@@ -5,11 +5,11 @@
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 4020,
-    "contributionsLastYear": 17000,
-    "distinctLanguages": 28,
-    "accountAgeDays": 34000,
-    "starsTop100": 200,
-    "followers": 82,
+    "contributionsLastYear": 14000,
+    "distinctLanguages": 49,
+    "accountAgeDays": 39000,
+    "starsTop100": 440,
+    "followers": 180,
     "engagementUnmeasurable": true
   },
   "expected": {

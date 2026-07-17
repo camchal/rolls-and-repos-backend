@@ -21,4 +21,5 @@ public sealed record AbilityScore(
     string Explanation,
     int TierIndex,
     bool Unmeasurable = false,
-    bool Partial = false);
+    bool Partial = false,
+    bool Eternal = false);

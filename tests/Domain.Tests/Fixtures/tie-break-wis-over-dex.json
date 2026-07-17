@@ -6,12 +6,12 @@
   "snapshot": {
     "accountId": 7,
     "contributionsLastYear": 100,
-    "distinctLanguages": 8,
+    "distinctLanguages": 12,
     "accountAgeDays": 500,
     "longestStreakDays": 5,
     "starsTop100": 0,
-    "pullRequests": 100,
-    "reviewsAndIssues": 100,
+    "pullRequests": 90,
+    "reviewsAndIssues": 83,
     "followers": 1
   },
   "expected": {
@@ -40,7 +40,7 @@
         "tierIndex": 3
       },
       "Cha": {
-        "value": 6,
+        "value": 5,
         "tierIndex": 0
       }
     }

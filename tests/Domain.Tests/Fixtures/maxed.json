@@ -5,14 +5,14 @@
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 2,
-    "contributionsLastYear": 17000,
-    "distinctLanguages": 28,
-    "accountAgeDays": 34000,
-    "longestStreakDays": 610,
-    "starsTop100": 200,
-    "pullRequests": 1800,
-    "reviewsAndIssues": 1800,
-    "followers": 82
+    "contributionsLastYear": 14000,
+    "distinctLanguages": 49,
+    "accountAgeDays": 39000,
+    "longestStreakDays": 509,
+    "starsTop100": 440,
+    "pullRequests": 1450,
+    "reviewsAndIssues": 1450,
+    "followers": 180
   },
   "expected": {
     "class": "Wizard",

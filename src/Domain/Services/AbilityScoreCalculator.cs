@@ -46,11 +46,16 @@ public static class AbilityScoreCalculator
         }
         else
         {
-            // CON — blend continuous f(age) and f(streak), then round once (FR-013b).
-            var fStreak = Normalizer.Fraction(snapshot.LongestStreakDays, calibration.CeilingFor(Metric.LongestStreakDays));
+            // CON — blend continuous f(age) and f(streak), then round once (FR-013b). A streak that
+            // fills the whole window is "eternal" (FR-019): its true length is unmeasurable, so it
+            // enters CON at the maximum and CON is flagged. Everyone else's streak is scored by the
+            // normal curve, unchanged.
+            var fStreak = snapshot.StreakAtMeasurableLimit
+                ? 1.0
+                : Normalizer.Fraction(snapshot.LongestStreakDays, calibration.CeilingFor(Metric.LongestStreakDays));
             con = new ScoredAbility(
                 Ability.Con, Normalizer.ScoreFromFraction((fAge + fStreak) / 2.0), Metric.AccountAgeDays,
-                AbilityExplanation.For(Ability.Con, snapshot));
+                AbilityExplanation.For(Ability.Con, snapshot), Eternal: snapshot.StreakAtMeasurableLimit);
             wis = new ScoredAbility(
                 Ability.Wis, Normalizer.Score(Engagement(snapshot), calibration.CeilingFor(Metric.Engagement)),
                 Metric.Engagement, AbilityExplanation.For(Ability.Wis, snapshot));

@@ -34,7 +34,7 @@ public sealed record CalibrationTable
 
     /// <summary>
     /// The <c>v1-pilot</c> calibration (FR-014), fit from a sample of real active
-    /// developers (n=44, sourced from the public Events firehose then filtered for
+    /// developers (n=66, sourced from the public Events firehose then filtered for
     /// bots/throwaways). Anchored for SPREAD, not a flat median: the "everyone-does-it"
     /// metrics (contributions, age, languages) sit solidly above the floor for any
     /// active dev, while the achievement metrics (stars, followers) anchor a high
@@ -48,13 +48,13 @@ public sealed record CalibrationTable
         CalibrationVersion = "v1-pilot",
         Cmax = new Dictionary<Metric, int>
         {
-            [Metric.Contributions]     = 17_000, // ~p99 of active devs (median ~750/yr)
-            [Metric.DistinctLanguages] = 28,     // median ~3 distinct primary languages
-            [Metric.AccountAgeDays]    = 34_000, // high: age barely varies among real devs
-            [Metric.LongestStreakDays] = 610,    // median ~13-day streak
-            [Metric.StarsTop100]       = 200,    // most devs have single-digit stars; ~200 = a standout
-            [Metric.Engagement]        = 3_600,  // median ~28 PRs+reviews+issues/yr
-            [Metric.Followers]         = 82,     // median dev ~2 followers; ~80 = a following
+            [Metric.Contributions]     = 14_000, // median ~780/yr; anchored so p99 (~8k) reaches ~19
+            [Metric.DistinctLanguages] = 49,     // median ~4 distinct primary languages
+            [Metric.AccountAgeDays]    = 39_000, // high: age barely varies among real devs
+            [Metric.LongestStreakDays] = 509,    // median ~12-day streak; a year-plus streak is "eternal" (FR-019)
+            [Metric.StarsTop100]       = 440,    // median ~2 stars; a notable body of work anchors ~17
+            [Metric.Engagement]        = 2_900,  // achievement-shaped; the p90 dev anchors ~17
+            [Metric.Followers]         = 180,    // median dev ~6 followers; ~70 anchors ~17
         },
     };
 }

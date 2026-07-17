@@ -14,7 +14,7 @@
   },
   "expected": {
     "class": "Barbarian",
-    "level": 13,
+    "level": 14,
     "overallRank": 4,
     "abilities": {
       "Str": {
@@ -22,7 +22,7 @@
         "tierIndex": 2
       },
       "Dex": {
-        "value": 10,
+        "value": 9,
         "tierIndex": 1
       },
       "Con": {
@@ -40,7 +40,7 @@
         "unmeasurable": true
       },
       "Cha": {
-        "value": 10,
+        "value": 9,
         "tierIndex": 1
       }
     }

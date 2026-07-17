@@ -46,6 +46,7 @@ public sealed class GoldenFixtureTests
             Assert.Equal(expected.TierIndex, ability.TierIndex);
             Assert.Equal(expected.Unmeasurable, ability.Unmeasurable); // FR-017
             Assert.Equal(expected.Partial, ability.Partial); // FR-018
+            Assert.Equal(expected.Eternal, ability.Eternal); // FR-019
             Assert.InRange(ability.Value, 3, 20); // FR-011 — the sentinel keeps even unmeasurable in range
             Assert.False(string.IsNullOrWhiteSpace(ability.Explanation)); // FR-030 (honest even when unmeasurable)
         }

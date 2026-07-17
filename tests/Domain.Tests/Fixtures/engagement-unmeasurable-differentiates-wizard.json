@@ -14,7 +14,7 @@
   },
   "expected": {
     "class": "Wizard",
-    "level": 13,
+    "level": 14,
     "overallRank": 5,
     "abilities": {
       "Str": {
@@ -22,7 +22,7 @@
         "tierIndex": 3
       },
       "Dex": {
-        "value": 10,
+        "value": 9,
         "tierIndex": 1
       },
       "Con": {
