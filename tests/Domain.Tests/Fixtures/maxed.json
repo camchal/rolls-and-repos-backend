@@ -1,30 +1,48 @@
 {
   "name": "maxed",
-  "description": "Every metric at its calibration ceiling — proves v=Cmax→score 20, the top tier, and Level 20. FR-013, FR-050.",
-  "calibrationVersion": "v0-uncalibrated",
+  "description": "Every metric at its calibration ceiling \u2014 proves v=Cmax\u2192score 20, the top tier, and Level 20. FR-013, FR-050.",
+  "calibrationVersion": "v1-pilot",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 2,
-    "contributionsLastYear": 10000,
-    "distinctLanguages": 15,
-    "accountAgeDays": 5475,
-    "longestStreakDays": 365,
-    "starsTop100": 50000,
-    "pullRequests": 2500,
-    "reviewsAndIssues": 2500,
-    "followers": 25000
+    "contributionsLastYear": 17000,
+    "distinctLanguages": 28,
+    "accountAgeDays": 34000,
+    "longestStreakDays": 610,
+    "starsTop100": 200,
+    "pullRequests": 1800,
+    "reviewsAndIssues": 1800,
+    "followers": 82
   },
   "expected": {
     "class": "Wizard",
     "level": 20,
     "overallRank": 5,
     "abilities": {
-      "Str": { "value": 20, "tierIndex": 5 },
-      "Dex": { "value": 20, "tierIndex": 5 },
-      "Con": { "value": 20, "tierIndex": 5 },
-      "Int": { "value": 20, "tierIndex": 5 },
-      "Wis": { "value": 20, "tierIndex": 5 },
-      "Cha": { "value": 20, "tierIndex": 5 }
+      "Str": {
+        "value": 20,
+        "tierIndex": 5
+      },
+      "Dex": {
+        "value": 20,
+        "tierIndex": 5
+      },
+      "Con": {
+        "value": 20,
+        "tierIndex": 5
+      },
+      "Int": {
+        "value": 20,
+        "tierIndex": 5
+      },
+      "Wis": {
+        "value": 20,
+        "tierIndex": 5
+      },
+      "Cha": {
+        "value": 20,
+        "tierIndex": 5
+      }
     }
   }
 }

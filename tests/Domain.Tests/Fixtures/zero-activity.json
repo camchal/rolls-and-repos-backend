@@ -1,7 +1,7 @@
 {
   "name": "zero-activity",
-  "description": "Brand-new / empty account — every metric absent. Proves the fair floor: null→0→lowest valid score, a dignified Level 1, and the all-equal tie-break resolving to INT (Wizard). FR-003, FR-013c, FR-023, FR-054.",
-  "calibrationVersion": "v0-uncalibrated",
+  "description": "Brand-new / empty account \u2014 every metric absent. Proves the fair floor: null\u21920\u2192lowest valid score, a dignified Level 1, and the all-equal tie-break resolving to INT (Wizard). FR-003, FR-013c, FR-023, FR-054.",
+  "calibrationVersion": "v1-pilot",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 1
@@ -11,12 +11,30 @@
     "level": 1,
     "overallRank": 0,
     "abilities": {
-      "Str": { "value": 3, "tierIndex": 0 },
-      "Dex": { "value": 3, "tierIndex": 0 },
-      "Con": { "value": 3, "tierIndex": 0 },
-      "Int": { "value": 3, "tierIndex": 0 },
-      "Wis": { "value": 3, "tierIndex": 0 },
-      "Cha": { "value": 3, "tierIndex": 0 }
+      "Str": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Dex": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Con": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Int": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Wis": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Cha": {
+        "value": 3,
+        "tierIndex": 0
+      }
     }
   }
 }

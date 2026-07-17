@@ -1,0 +1,48 @@
+{
+  "name": "engagement-unmeasurable-differentiates-wizard",
+  "description": "FR-024 differentiation (2 of 2): sibling of the Fighter fixture \u2014 same unmeasurable WIS, but stars-heavy measurable stats \u2192 Wizard. Two unmeasurable accounts, two different classes from their measurable stats.",
+  "calibrationVersion": "v1-pilot",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 100001,
+    "contributionsLastYear": 500,
+    "distinctLanguages": 3,
+    "accountAgeDays": 1500,
+    "starsTop100": 500,
+    "followers": 3,
+    "engagementUnmeasurable": true
+  },
+  "expected": {
+    "class": "Wizard",
+    "level": 13,
+    "overallRank": 5,
+    "abilities": {
+      "Str": {
+        "value": 14,
+        "tierIndex": 3
+      },
+      "Dex": {
+        "value": 10,
+        "tierIndex": 1
+      },
+      "Con": {
+        "value": 15,
+        "tierIndex": 3,
+        "partial": true
+      },
+      "Int": {
+        "value": 20,
+        "tierIndex": 5
+      },
+      "Wis": {
+        "value": 3,
+        "tierIndex": 0,
+        "unmeasurable": true
+      },
+      "Cha": {
+        "value": 8,
+        "tierIndex": 1
+      }
+    }
+  }
+}
