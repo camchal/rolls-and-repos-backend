@@ -1,6 +1,6 @@
 # Security & Threat Model — Rolls & Repos
 
-**Status:** Living document · **Pass:** 1 · **Date:** 2026-07-15 · **Constitution:** v1.0.0
+**Status:** Living document · **Pass:** 3 · **Date:** 2026-07-16 · **Constitution:** v1.0.0
 
 This is a **living threat model**, revisited every security pass (log at the
 bottom). It is deliberately design-time: no code exists yet, so almost nothing
@@ -83,16 +83,16 @@ NFR-009), whole OWASP classes are structurally absent — this is a security
 
 | Concern | Sev | Control (prefer built-ins, no new deps) | Status |
 |---------|-----|------------------------------------------|--------|
-| XSS via `name`/`explanation` | HIGH | JSX text nodes only; **ban `dangerouslySetInnerHTML`** via `react/no-danger` lint; test a `<script>`-laden name renders inert | Partial |
-| Avatar/link URL injection | HIGH | `safeUrl()` util (built-in `URL`): allow `https:` only, pin avatar host to `*.githubusercontent.com`; placeholder on fail; never build `href` from raw API fields | TODO |
-| No Content-Security-Policy | MED | Strict prod CSP: `default-src 'self'; img-src 'self' https://*.githubusercontent.com; connect-src 'self' <api>; base-uri 'none'; object-src 'none'; frame-ancestors 'none'` | TODO |
-| **CSP × rank theme (ADR-0011)** | MED | Deliver tier look via **stylesheet classes / CSS custom properties, NOT inline `style=`** — so CSP stays `style-src 'self'` without `unsafe-inline` | TODO |
-| Secret leak into Vite bundle | MED | Only non-secret `VITE_`-prefixed config; CI greps built bundle for `ghp_`/`github_pat_`; no prod source maps | Partial |
-| Username path injection | MED | Client-side same regex + `encodeURIComponent()` when building the path | TODO |
-| Unsafe error/response handling | MED | TanStack Query owns states; render backend messages as **text**; runtime shape-guard on the 200 body → friendly error, never a crash (FR-040) | Partial |
-| npm supply-chain | MED | Lockfile + `npm ci` + `npm audit` gate; reject single-function deps per §7 | TODO |
-| Clickjacking (SharePage) | LOW | `frame-ancestors 'none'` (folded into CSP) | TODO |
-| Visitor-IP leak to avatar CDN | LOW | `referrerpolicy="no-referrer"` + `loading="lazy"` on avatar `<img>` | TODO |
+| XSS via `name`/`explanation` | HIGH | JSX text nodes only; **ban `dangerouslySetInnerHTML`** via `react/no-danger` lint; test a `<script>`-laden name renders inert | Mitigated (FE-1/9/15) |
+| Avatar/link URL injection | HIGH | `safeUrl()` util (built-in `URL`): allow `https:` only, pin avatar host to `*.githubusercontent.com`; placeholder on fail; never build `href` from raw API fields | Mitigated (FE-3/11) |
+| No Content-Security-Policy | MED | Strict prod CSP: `default-src 'self'; img-src 'self' https://*.githubusercontent.com; connect-src 'self' <api>; base-uri 'none'; object-src 'none'; frame-ancestors 'none'` | Mitigated (FE-13) |
+| **CSP × rank theme (ADR-0011)** | MED | Deliver tier look via **stylesheet classes / CSS custom properties, NOT inline `style=`** — so CSP stays `style-src 'self'` without `unsafe-inline` | Mitigated (FE-8/13, `react/forbid-dom-props`) |
+| Secret leak into Vite bundle | MED | Only non-secret `VITE_`-prefixed config; CI greps built bundle for `ghp_`/`github_pat_`; no prod source maps | Mitigated (FE-16) |
+| Username path injection | MED | Client-side same regex + `encodeURIComponent()` when building the path | Mitigated (FE-4/7) |
+| Unsafe error/response handling | MED | TanStack Query owns states; render backend messages as **text**; runtime shape-guard on the 200 body → friendly error, never a crash (FR-040) | Mitigated (FE-5/6) |
+| npm supply-chain | MED | Lockfile + `npm ci` + `npm audit` gate; reject single-function deps per §7 | Mitigated (FE-1/16, security.yml) |
+| Clickjacking (SharePage) | LOW | `frame-ancestors 'none'` (folded into CSP) | Mitigated (FE-13, `_headers`) |
+| Visitor-IP leak to avatar CDN | LOW | `referrerpolicy="no-referrer"` + `loading="lazy"` on avatar `<img>` | Mitigated (FE-11) |
 
 ## 7. Dependency governance & minimalism
 
@@ -179,3 +179,4 @@ any requirement. Structurally-absent classes (CSRF, sessions, token theft, IDOR
 |------|------|-------|-------|
 | 1 | 2026-07-15 | OWASP Top 10 · React · .NET · dependency minimalism | Initial model. Found cache-key doc inconsistency (reconciled). Biggest real risks: GraphQL injection, token-budget DoS, GitHub-string XSS, npm supply-chain. |
 | 2 | 2026-07-16 | Phase 5b API hardening (BE-14..17, SEC-T-1/4/5/7/8) | Implemented rate-limiting, transport/CORS, logging, OpenAPI. **Found & fixed an `X-Forwarded-For` footgun (SEC-004):** clearing both `KnownProxies` and `KnownIPNetworks` makes ASP.NET's ForwardedHeaders trust *all* proxies — now `X-Forwarded-*` is honoured only when a proxy allowlist is configured, else ignored. Pinned transitive `Microsoft.OpenApi` off 2.0.0 → 2.7.5 (GHSA-v5pm-xwqc-g5wc / NU1903), keeping the audit gate green. |
+| 3 | 2026-07-16 | Phase 7 frontend build (FE-1..16) — all frontend controls SEC-015..024 | Implemented + tested every frontend control: `react/no-danger` + `react/forbid-dom-props` (no raw HTML, no inline style) fail the build; `safeUrl()` https+CDN pin; strict CSP via build-time `<meta>` + generated `_headers` (frame-ancestors is header-only); `encodeURIComponent` path + client regex; runtime shape guard; hardened avatar; bundle scan (no maps/tokens) + `npm audit` gate. §6 statuses → Mitigated. **New residual risks (§9):** (a) `frame-ancestors`/CSP header delivery depends on the host honouring `_headers` (Cloudflare Pages/Netlify format) — a different host must set the header at the platform; (b) the vendored `openapi.v1.json` is refreshed manually via `sync-contract.sh` (frontend CI is hermetic and can't reach the backend repo) — cross-repo contract drift is caught only when synced. No High/Critical deps (0 npm audit findings). |
