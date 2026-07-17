@@ -13,6 +13,12 @@ namespace Domain.Entities;
 /// are safe floor sentinels the frontend overrides with its own ∞ presentation
 /// (ADR-0011 — the backend still emits no name/colour/effect). A default of false keeps
 /// the wire contract additive and every existing sheet byte-identical.</para>
+///
+/// <para><see cref="TierValueThresholds"/> (FR-030) is the raw metric value at the lower
+/// bound of each tier — the inverse of the score curve — so the sheet can show the real
+/// GitHub numbers behind each tier band. It is present only for single-metric abilities;
+/// CON blends two metrics and unmeasurable abilities have no real value, so it is
+/// <c>null</c> for those. Nullable + defaulted, so the addition stays additive.</para>
 /// </summary>
 public sealed record AbilityScore(
     Ability Ability,
@@ -22,4 +28,5 @@ public sealed record AbilityScore(
     int TierIndex,
     bool Unmeasurable = false,
     bool Partial = false,
-    bool Eternal = false);
+    bool Eternal = false,
+    EquatableArray<int>? TierValueThresholds = null);

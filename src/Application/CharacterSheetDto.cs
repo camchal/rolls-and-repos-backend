@@ -29,7 +29,12 @@ public sealed record CharacterSheetDto(
 /// <c>Partial</c> (FR-018) is true when it was measured from a subset of its metrics
 /// (CON from account age alone) — still a real 3–20 value, annotated as partial. Both
 /// default to false, so the field addition is additive and every existing sheet is
-/// byte-identical. The backend still emits no ∞/name/colour (ADR-0011).</para></summary>
+/// byte-identical. The backend still emits no ∞/name/colour (ADR-0011).</para>
+///
+/// <para><c>TierValueThresholds</c> (FR-030) is the raw metric value at the lower bound
+/// of each tier, so the frontend can label each tier band with the real GitHub numbers
+/// behind it. It is present only for single-metric abilities and <c>null</c> for CON (a
+/// blend) and unmeasurable abilities. Nullable, so the addition stays additive.</para></summary>
 public sealed record AbilityScoreDto(
     string Ability,
     int Value,
@@ -38,4 +43,5 @@ public sealed record AbilityScoreDto(
     int TierIndex,
     bool Unmeasurable = false,
     bool Partial = false,
-    bool Eternal = false);
+    bool Eternal = false,
+    IReadOnlyList<int>? TierValueThresholds = null);

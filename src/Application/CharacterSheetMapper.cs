@@ -31,5 +31,6 @@ public static class CharacterSheetMapper
             TierIndex: ability.TierIndex,
             Unmeasurable: ability.Unmeasurable,
             Partial: ability.Partial,
-            Eternal: ability.Eternal);
+            Eternal: ability.Eternal,
+            TierValueThresholds: ability.TierValueThresholds is { } thresholds ? thresholds.ToArray() : null);
 }
