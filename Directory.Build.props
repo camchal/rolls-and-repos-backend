@@ -11,4 +11,13 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <!--
+    Product version — the ONE source of truth for the whole backend (CONTRIBUTING.md).
+    Kept in lockstep with the frontend's package.json. Feature/task merges bump the
+    PATCH (1.0.x); a release bumps the MINOR (1.x.0). Surfaced by GET /version.
+  -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
 </Project>

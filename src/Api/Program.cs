@@ -143,6 +143,13 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .WithName("Health")
     .ExcludeFromDescription();
 
+// App version (lockstep with the frontend) from the assembly — set by the single
+// <Version> in Directory.Build.props (CONTRIBUTING.md). Public, unauthenticated.
+var appVersion = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+app.MapGet("/version", () => Results.Ok(new { version = appVersion }))
+    .WithName("Version")
+    .ExcludeFromDescription();
+
 if (!app.Environment.IsProduction())
 {
     app.MapOpenApi();

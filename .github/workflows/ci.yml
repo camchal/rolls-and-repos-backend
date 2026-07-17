@@ -5,7 +5,13 @@ name: ci
 # Architecture.Tests: Coverlet instruments the Domain assembly and injects a tracker
 # type, which the NetArchTest purity guard (correctly) flags as a forbidden dependency
 # — so the structural suite runs without instrumentation.
-on: [push, workflow_dispatch]
+# push covers every branch (develop / task/** / release/**); pull_request adds the
+# gate on PRs into the integration + historical branches (CONTRIBUTING.md).
+on:
+  push:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
 
 permissions:
   contents: read

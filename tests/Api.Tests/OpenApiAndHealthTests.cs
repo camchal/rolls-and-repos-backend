@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 namespace Api.Tests;
 
@@ -24,6 +25,22 @@ public sealed class OpenApiAndHealthTests
         var response = await client.GetAsync("/health");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("task", "BE-17")]
+    public async Task Version_returns_a_semver_version_json()
+    {
+        using var factory = Factory("Production");
+        factory.ClientOptions.BaseAddress = new Uri("https://localhost"); // avoid the prod https redirect
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/version");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var version = doc.RootElement.GetProperty("version").GetString();
+        Assert.Matches(@"^\d+\.\d+\.\d+$", version!); // shape, not the literal — a bump stays green
     }
 
     [Fact]
