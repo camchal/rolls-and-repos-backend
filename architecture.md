@@ -75,7 +75,7 @@ Consequences we rely on:
 
 | Port (Application) | Adapter (Infrastructure) | Responsibility |
 |---|---|---|
-| `IGitHubProfileProvider` | `GitHubGraphQlClient` | one GraphQL call → `ProfileSnapshot` |
+| `IGitHubProfileProvider` | `GitHubGraphQlClient` | resolve a login → `ProfileSnapshot` via GitHub GraphQL; on a `RESOURCE_LIMITS_EXCEEDED` rejection, transparently degrade to one reduced query and flag contribution detail unmeasurable (ADR-0013, DR-005) |
 | `ICharacterCache` | `MemoryCharacterCache` | get/set by login with TTL |
 | `IBlocklist` | `ConfigBlocklist` | is this numeric id opted out? (ADR-0012) |
 

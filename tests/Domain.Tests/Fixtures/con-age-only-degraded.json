@@ -1,0 +1,28 @@
+{
+  "name": "con-age-only-degraded",
+  "description": "CON age-only degradation (FR-018): with the streak unmeasurable, CON is derived from account age alone → 18 (Barbarian). Contrast: had the streak been treated as a phantom 0 (the pre-fix bug), CON would be 11 and the class would flip to Rogue. Proves CON is a real measured score (still competes for class), just from fewer inputs, and never scored from a false zero.",
+  "calibrationVersion": "v0-uncalibrated",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 3100,
+    "contributionsLastYear": 300,
+    "distinctLanguages": 6,
+    "accountAgeDays": 2000,
+    "starsTop100": 800,
+    "followers": 1200,
+    "engagementUnmeasurable": true
+  },
+  "expected": {
+    "class": "Barbarian",
+    "level": 14,
+    "overallRank": 4,
+    "abilities": {
+      "Str": { "value": 14, "tierIndex": 3 },
+      "Dex": { "value": 15, "tierIndex": 3 },
+      "Con": { "value": 18, "tierIndex": 4, "partial": true },
+      "Int": { "value": 14, "tierIndex": 3 },
+      "Wis": { "value": 3, "tierIndex": 0, "unmeasurable": true },
+      "Cha": { "value": 15, "tierIndex": 3 }
+    }
+  }
+}

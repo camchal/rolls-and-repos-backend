@@ -104,4 +104,58 @@ public sealed class GitHubResponseMapperTests
         Assert.IsType<ProfileFetchOutcome.Unavailable>(
             GitHubResponseMapper.Map(new GraphQlResponse(new GraphQlData(owner), null), Now));
     }
+
+    [Fact]
+    [Trait("task", "DR-005")]
+    public void Resource_limit_is_detected_when_no_owner_resolved_and_every_error_matches()
+    {
+        // GitHub returns the rejection two ways depending on the query; both must be detected:
+        //  data:null …
+        Assert.True(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(null, [new GraphQlError("Resource limits for this query exceeded.", "RESOURCE_LIMITS_EXCEEDED")])));
+        //  …and data:{repositoryOwner:null} (the windowed-query shape observed live).
+        Assert.True(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(new GraphQlData(null), [new GraphQlError("x", "RESOURCE_LIMITS_EXCEEDED")])));
+
+        // Fail-closed: a mixed errors[] is NOT a resource-limit case (stays Unavailable, no fallback).
+        Assert.False(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(null,
+                [new GraphQlError("x", "RESOURCE_LIMITS_EXCEEDED"), new GraphQlError("y", "RATE_LIMITED")])));
+
+        // Fail-closed: an owner DID resolve (real partial data) ⇒ not a cheap-path trigger.
+        var owner = new GraphQlRepositoryOwner("User", "octocat", 1, "u", Now, null, null, null);
+        Assert.False(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(new GraphQlData(owner), [new GraphQlError("x", "RESOURCE_LIMITS_EXCEEDED")])));
+
+        // Fail-closed: an unrelated/null error type, or no errors at all, is never a resource limit.
+        Assert.False(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(null, [new GraphQlError("x", "RATE_LIMITED")])));
+        Assert.False(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(null, [new GraphQlError("x", null)])));
+        Assert.False(GitHubResponseMapper.IsResourceLimited(
+            new GraphQlResponse(new GraphQlData(null), null)));
+    }
+
+    [Fact]
+    [Trait("task", "DR-005")]
+    public void Reduced_mapping_flags_engagement_unmeasurable_and_keeps_the_cheap_metrics_exact()
+    {
+        var owner = new GraphQlRepositoryOwner(
+            "User", "bagder", 772, "https://avatars/bagder.png", Now.AddDays(-4000),
+            new GraphQlFollowers(9000),
+            // The reduced query returns only the calendar total; engagement models arrive null/zero.
+            new GraphQlContributions(0, 0, 0, new GraphQlContributionCalendar(5000, null)),
+            new GraphQlRepositoryConnection([new GraphQlRepository(30000, new GraphQlPrimaryLanguage("C"))]));
+
+        var outcome = GitHubResponseMapper.Map(new GraphQlResponse(new GraphQlData(owner), null), Now, reduced: true);
+
+        var snapshot = Assert.IsType<ProfileFetchOutcome.Found>(outcome).Profile.Snapshot;
+        Assert.True(snapshot.EngagementUnmeasurable);
+        Assert.Null(snapshot.PullRequests);
+        Assert.Null(snapshot.ReviewsAndIssues);
+        Assert.Null(snapshot.LongestStreakDays); // unmeasurable, NOT a measured 0
+        Assert.Equal(5000, snapshot.ContributionsLastYear);
+        Assert.Equal(30000, snapshot.StarsTop100);
+        Assert.Equal(9000, snapshot.Followers);
+    }
 }

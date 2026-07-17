@@ -19,13 +19,24 @@ internal static class AbilityExplanation
     {
         Ability.Str => $"{Number(snapshot.ContributionsLastYear)} contributions in the last year.",
         Ability.Dex => $"{Number(snapshot.DistinctLanguages)} distinct primary languages used.",
-        Ability.Con =>
-            $"{Number(snapshot.AccountAgeDays)} days on GitHub with a "
-            + $"{Number(snapshot.LongestStreakDays)}-day longest streak.",
+
+        // CON degrades to age-only when the streak is unmeasurable (FR-018): say so, and
+        // never render a phantom "0-day streak" that would read as a measured zero.
+        Ability.Con => snapshot.EngagementUnmeasurable
+            ? $"{Number(snapshot.AccountAgeDays)} days on GitHub; the contribution streak is beyond "
+                + "GitHub's measurement limit, so Constitution is from account age alone."
+            : $"{Number(snapshot.AccountAgeDays)} days on GitHub with a "
+                + $"{Number(snapshot.LongestStreakDays)}-day longest streak.",
+
         Ability.Int => $"{Number(snapshot.StarsTop100)} stars across the top 100 starred repos.",
-        Ability.Wis =>
-            $"{Number(snapshot.PullRequests)} pull requests plus "
-            + $"{Number(snapshot.ReviewsAndIssues)} reviews and issues in the last year.",
+
+        // WIS beyond measure (FR-017): an honest, non-empty explanation (FR-030) — never the
+        // false "0 pull requests" that would insult a prolific maintainer (Constitution IV).
+        Ability.Wis => snapshot.EngagementUnmeasurable
+            ? "Pull requests, reviews, and issues are beyond GitHub's measurement limit for this account."
+            : $"{Number(snapshot.PullRequests)} pull requests plus "
+                + $"{Number(snapshot.ReviewsAndIssues)} reviews and issues in the last year.",
+
         Ability.Cha => $"{Number(snapshot.Followers)} followers.",
         _ => throw new ArgumentOutOfRangeException(nameof(ability), ability, "Unknown ability."),
     };

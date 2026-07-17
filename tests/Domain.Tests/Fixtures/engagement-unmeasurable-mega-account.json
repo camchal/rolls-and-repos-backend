@@ -1,0 +1,28 @@
+{
+  "name": "engagement-unmeasurable-mega-account",
+  "description": "A curl/bagder-scale maintainer whose contribution detail exceeds GitHub's per-query resource limit (DR-005). WIS is beyond measure and excluded from class/rank (FR-017, FR-024); CON is derived from account age alone (FR-018, partial); the class comes from the measurable INT (stars). Level is unaffected (contributions total + tenure). FR-017/018/024.",
+  "calibrationVersion": "v0-uncalibrated",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 772,
+    "contributionsLastYear": 5000,
+    "distinctLanguages": 12,
+    "accountAgeDays": 5000,
+    "starsTop100": 45000,
+    "followers": 22000,
+    "engagementUnmeasurable": true
+  },
+  "expected": {
+    "class": "Wizard",
+    "level": 19,
+    "overallRank": 5,
+    "abilities": {
+      "Str": { "value": 19, "tierIndex": 4 },
+      "Dex": { "value": 19, "tierIndex": 4 },
+      "Con": { "value": 20, "tierIndex": 5, "partial": true },
+      "Int": { "value": 20, "tierIndex": 5 },
+      "Wis": { "value": 3, "tierIndex": 0, "unmeasurable": true },
+      "Cha": { "value": 20, "tierIndex": 5 }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-query ProfileByLogin($login: String!) {
+query ProfileByLogin($login: String!, $from: DateTime!, $to: DateTime!) {
   repositoryOwner(login: $login) {
     __typename
     ... on User {
@@ -9,7 +9,7 @@ query ProfileByLogin($login: String!) {
       followers {
         totalCount
       }
-      contributionsCollection {
+      contributionsCollection(from: $from, to: $to) {
         totalPullRequestContributions
         totalPullRequestReviewContributions
         totalIssueContributions

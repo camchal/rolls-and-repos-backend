@@ -1,0 +1,28 @@
+{
+  "name": "engagement-unmeasurable-tie-among-measurable",
+  "description": "Tie edge case (FR-021/FR-024): every measurable ability is maxed at 20 while WIS is unmeasurable. The class must resolve via the residual tie-break order among MEASURABLE abilities (INT > DEX > CHA > CON > STR) → Wizard, and never crash trying to match a global max held only by the excluded WIS.",
+  "calibrationVersion": "v0-uncalibrated",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 4020,
+    "contributionsLastYear": 10000,
+    "distinctLanguages": 15,
+    "accountAgeDays": 5475,
+    "starsTop100": 50000,
+    "followers": 25000,
+    "engagementUnmeasurable": true
+  },
+  "expected": {
+    "class": "Wizard",
+    "level": 20,
+    "overallRank": 5,
+    "abilities": {
+      "Str": { "value": 20, "tierIndex": 5 },
+      "Dex": { "value": 20, "tierIndex": 5 },
+      "Con": { "value": 20, "tierIndex": 5, "partial": true },
+      "Int": { "value": 20, "tierIndex": 5 },
+      "Wis": { "value": 3, "tierIndex": 0, "unmeasurable": true },
+      "Cha": { "value": 20, "tierIndex": 5 }
+    }
+  }
+}

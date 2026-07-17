@@ -26,7 +26,8 @@ public static class CharacterGenerator
 
         var abilities = scored
             .Select(a => new AbilityScore(
-                a.Ability, a.Value, a.DrivingMetric, a.Explanation, RankCalculator.TierOf(a.Value, rankTable)))
+                a.Ability, a.Value, a.DrivingMetric, a.Explanation, RankCalculator.TierOf(a.Value, rankTable),
+                a.Unmeasurable, a.Partial))
             .ToList();
 
         var highestValue = scored.First(a => a.Ability == highestAbility).Value;

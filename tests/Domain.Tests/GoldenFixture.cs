@@ -42,6 +42,12 @@ public sealed record ExpectedAbility
     public required int Value { get; init; }
 
     public required int TierIndex { get; init; }
+
+    /// <summary>Beyond measure (FR-017). Optional — defaults false, so existing fixtures are unchanged.</summary>
+    public bool Unmeasurable { get; init; }
+
+    /// <summary>Measured from a subset of metrics, e.g. CON from age alone (FR-018). Optional, defaults false.</summary>
+    public bool Partial { get; init; }
 }
 
 public static class GoldenFixtures

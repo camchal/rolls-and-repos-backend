@@ -6,10 +6,19 @@ namespace Domain.Entities;
 /// (FR-030), and its rank <see cref="TierIndex"/> (FR-050). Score and rank are
 /// computed by separate layers (ADR-0011) and co-located here to match the wire
 /// contract's ability shape.
+///
+/// <para><see cref="Unmeasurable"/> (FR-017) and <see cref="Partial"/> (FR-018) are
+/// additive flags for the resource-limit degraded path. When <see cref="Unmeasurable"/>
+/// is true the ability is "beyond measure" and its <see cref="Value"/>/<see cref="TierIndex"/>
+/// are safe floor sentinels the frontend overrides with its own ∞ presentation
+/// (ADR-0011 — the backend still emits no name/colour/effect). A default of false keeps
+/// the wire contract additive and every existing sheet byte-identical.</para>
 /// </summary>
 public sealed record AbilityScore(
     Ability Ability,
     int Value,
     Metric DrivingMetric,
     string Explanation,
-    int TierIndex);
+    int TierIndex,
+    bool Unmeasurable = false,
+    bool Partial = false);

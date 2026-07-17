@@ -37,12 +37,15 @@ and test must cite one. `FR` = functional, `NFR` = non-functional, `DR` = data.
 - **FR-014** Each `Cmax` SHALL be a documented, version-controlled constant. Until calibrated, the system SHALL use placeholders and label output "uncalibrated". Calibration target: median developer ≈ 11, sampled from ≥150 real profiles including high-outlier accounts.
 - **FR-015** Every character sheet SHALL carry a `calibrationVersion` identifying the constant set that produced it, so a `Cmax` change is a visible version bump, not silent drift. (ADR default)
 - **FR-016** Explanation text (FR-030) SHALL be generated in the Domain from a fixed per-ability template using `CultureInfo.InvariantCulture`, so output is locale-independent and fixture-stable. (ADR default)
+- **FR-017** When GitHub cannot supply an ability's metric within its per-query resource limit (a hyper-active account, DR-005), the system SHALL render that ability as **unmeasurable** ("beyond measure") rather than a measured zero, with an honest, non-empty explanation (FR-030) — never a "0 pull requests" that misrepresents a prolific maintainer (Constitution IV). The presentation of "beyond measure" (e.g. ∞) is a frontend Look concern; the Domain emits only a boolean flag (ADR-0011). (ADR-0013)
+- **FR-018** When only part of a blended ability's metrics is unmeasurable (CON's streak, DR-005), the system SHALL derive that ability from its remaining measured metric(s) alone — never averaging in a phantom zero — and SHALL mark it **partial** and explain the reduced basis. It remains a real 3–20 score that competes normally for class and rank. (ADR-0013)
 
 ### Class & level
 - **FR-020** The system SHALL assign exactly one class, equal to the class of the single highest ability score: STR→Fighter, DEX→Rogue, CON→Barbarian, INT→Wizard, WIS→Cleric, CHA→Bard.
 - **FR-021** Ties SHALL be broken by the fixed order: `INT > WIS > DEX > CHA > CON > STR`.
 - **FR-022** The system SHALL assign a character level 1–20 from an "experience" composite of **70% last-12-mo contributions + 30% account tenure**, log-normalized with a floor of 1.
 - **FR-023** A brand-new or inactive account SHALL yield Level 1 (never 0, never an error).
+- **FR-024** An **unmeasurable** ability (FR-017) SHALL be excluded from class selection (FR-020/FR-021) and from the overall rank (FR-051): the class-defining ability is the highest **measurable** ability. Because at least five abilities are always measurable, a class always exists — so excluding an unmeasurable WIS keeps two otherwise-different mega-accounts distinguishable by their measurable stats instead of collapsing them into one bucket. (ADR-0013)
 
 ### Ranking (tiers)
 - **FR-050** The system SHALL assign each ability a `tierIndex` (0…N-1) by bucketing its 3–20 score via a versioned threshold table. (ADR-0011)
@@ -89,6 +92,7 @@ and test must cite one. `FR` = functional, `NFR` = non-functional, `DR` = data.
 - **DR-002** One GraphQL query per uncached lookup SHALL retrieve: profile + top-100 starred repos (stars, primary language) + `contributionsCollection` (calendar totals, streak, PRs, reviews, issues).
 - **DR-003** The contribution window SHALL be the last 12 months (GraphQL hard limit: one year per query).
 - **DR-004** INT's star total SHALL be summed over the top 100 starred owned, non-fork repos (documented cap, not silent truncation).
+- **DR-005** When the primary query is rejected with GitHub's `RESOURCE_LIMITS_EXCEEDED` (HTTP 200, null data) — a permanent condition for hyper-active accounts, not a transient failure — the system SHALL issue exactly one **reduced** query, dropping the engagement totals (PRs/reviews/issues) and the daily contribution calendar while keeping identity, followers, top-100 stars, the contribution total, and account age. The engagement and streak metrics are then marked unmeasurable (FR-017/FR-018). The reduced query SHALL reserve its own outbound-budget slot (SEC-003) and SHALL never itself trigger a further fallback (terminal). The 12-month window (DR-003) SHALL be passed as explicit `from`/`to` variables computed in Infrastructure (ADR-0006). (ADR-0013)
 
 ---
 

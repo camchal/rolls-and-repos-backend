@@ -120,6 +120,13 @@ Rule (ADR-0001).
 
 ---
 
+## Phase 9 — Resilience: resource-limit fallback + unmeasurable state ✅ *(ADR-0013, architecture-council reviewed)*
+- ✅ **RES-1** In-adapter reduced-query fallback on `RESOURCE_LIMITS_EXCEEDED` (DR-005). — *Satisfies:* FR-040, DR-005, SEC-003/006/011/014. *Done:* `GitHubGraphQlClient` captures `now` once, adds a 12-month `$from`/`$to` window (ADR-0006), and on a `data`-null all-`RESOURCE_LIMITS_EXCEEDED` rejection issues one reduced query (`ProfileByLoginReduced.graphql`, a separate embedded constant). The 2nd call reserves its **own** `GitHubBudget` slot (SEC-003); the path is fail-closed + terminal; it logs one event keyed on the login **hash** (SEC-010). *Tests:* `GitHubGraphQlClientTests` (fallback success / terminal loop-safety / budget-refusal), `GitHubResponseMapperTests` (`IsResourceLimited` fail-closed + reduced mapping), `GitHubGraphQlRequestTests` (reduced doc is a distinct constant).
+- ✅ **RES-2** "Unmeasurable"/"partial" ability state through the derivation + wire (FR-017/018/024). — *Satisfies:* FR-017/018/024, FR-030, Const. IV. *Done:* `ProfileSnapshot.EngagementUnmeasurable` (authoritative flag); `AbilityScoreCalculator` → WIS unmeasurable (excluded from class/rank), CON age-only partial; `ClassAssigner` takes max over **measurable** abilities only; honest `AbilityExplanation`; additive `AbilityScoreDto.{unmeasurable,partial}` (no version bump, no OpenAPI v2). *Tests:* `UnmeasurableDerivationTests` (authoritative flag / class exclusion / honest text / determinism / monotonicity) + 5 golden fixtures (mega-account, 10k-vs-100k differentiation, CON age-only, tie-among-measurable).
+- ✅ **RES-3** Frontend presentation of the flags (FR-017/018, thin presenter). — *Done (frontend):* `guard.ts` parses the optional booleans (fail-closed on wrong type); `AbilityScoreCard` renders ∞ + a "Beyond Measure" badge (accessible label) and a "Partial measure" marker; `CharacterSheet` shows a sheet-level "⚡ Beyond Measure" badge; CSS-class-only styling (SEC-018). *Tests:* `AbilityScoreCard.test`, `CharacterSheet.test`, `guard.test`.
+
+---
+
 ## Deferred (by design)
 - **Cmax calibration** — recalibrate DOM-3 constants from ≥150 sampled profiles once the app runs; bump `calibrationVersion` (FR-014). Blocked on Phases 2–5.
 - **Deployment** — host choice + TLS termination; not scoped until the app works (plan §9, security §9).

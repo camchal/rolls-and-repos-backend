@@ -103,6 +103,14 @@
               "string"
             ],
             "format": "int32"
+          },
+          "unmeasurable": {
+            "type": "boolean",
+            "default": false
+          },
+          "partial": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

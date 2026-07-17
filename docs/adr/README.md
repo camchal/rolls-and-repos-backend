@@ -24,6 +24,7 @@ Superseded.
 | [0010](0010-no-mediatr-direct-di.md) | No MediatR — inject the handler directly | simplicity |
 | [0011](0011-rank-score-look-separation.md) | Separate Score / Rank / Look; backend emits only tierIndex | maintainability |
 | [0012](0012-blocklist-authoritative-on-resolved-id.md) | Cache by login; blocklist by numeric id, authoritative on the resolved identity | security |
+| [0013](0013-resource-limit-fallback-and-unmeasurable-state.md) | Resource-limit reduced-query fallback + the "unmeasurable"/"partial" ability state | correctness |
 
 ## Adopted defaults (no ADR needed — the recommendation was obvious)
 - **Rounding:** `MidpointRounding.AwayFromZero`, stated once in `Normalizer`.

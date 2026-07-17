@@ -16,8 +16,10 @@ public sealed class GitHubGraphQlRequestTests
     public void Login_appears_only_as_an_escaped_variable_never_in_the_query()
     {
         const string malicious = "\"} evil { injectedField __typename } #";
+        var from = new DateTimeOffset(2024, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var to = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        var json = Encoding.UTF8.GetString(GitHubGraphQlRequest.SerializeBody(malicious));
+        var json = Encoding.UTF8.GetString(GitHubGraphQlRequest.SerializeBody(malicious, from, to));
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
 
@@ -36,7 +38,23 @@ public sealed class GitHubGraphQlRequestTests
     [Trait("task", "SEC-T-2")]
     public void The_query_is_the_constant_embedded_operation()
     {
-        Assert.StartsWith("query ProfileByLogin($login: String!)", GitHubGraphQlRequest.Document.TrimStart());
+        Assert.StartsWith(
+            "query ProfileByLogin($login: String!, $from: DateTime!, $to: DateTime!)",
+            GitHubGraphQlRequest.Document.TrimStart());
+    }
+
+    [Fact]
+    [Trait("task", "DR-005")]
+    public void The_reduced_document_is_a_distinct_constant_operation()
+    {
+        // SEC-014/SEC-001: the fallback is a separate embedded constant, not a runtime-mutated
+        // string, and it drops exactly the engagement detail that trips the resource limit.
+        Assert.StartsWith(
+            "query ProfileByLoginReduced($login: String!, $from: DateTime!, $to: DateTime!)",
+            GitHubGraphQlRequest.ReducedDocument.TrimStart());
+        Assert.DoesNotContain("totalPullRequestContributions", GitHubGraphQlRequest.ReducedDocument);
+        Assert.DoesNotContain("weeks", GitHubGraphQlRequest.ReducedDocument);
+        Assert.Contains("totalContributions", GitHubGraphQlRequest.ReducedDocument); // STR/Level still derivable
     }
 
     [Fact]

@@ -1,0 +1,28 @@
+{
+  "name": "engagement-unmeasurable-followers-8k",
+  "description": "Differentiation pair (1 of 2), FR-024: two engagement-unmeasurable mega-accounts identical except followers (8k here, 100k in the sibling fixture). Both are Bard via CHA, but they MUST differ — here CHA is 18 / overallRank 4. Excluding the unmeasurable WIS from class/rank does not collapse different accounts into one bucket.",
+  "calibrationVersion": "v0-uncalibrated",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 8001,
+    "contributionsLastYear": 400,
+    "distinctLanguages": 4,
+    "accountAgeDays": 1200,
+    "starsTop100": 1500,
+    "followers": 8000,
+    "engagementUnmeasurable": true
+  },
+  "expected": {
+    "class": "Bard",
+    "level": 14,
+    "overallRank": 4,
+    "abilities": {
+      "Str": { "value": 14, "tierIndex": 3 },
+      "Dex": { "value": 13, "tierIndex": 2 },
+      "Con": { "value": 17, "tierIndex": 4, "partial": true },
+      "Int": { "value": 14, "tierIndex": 3 },
+      "Wis": { "value": 3, "tierIndex": 0, "unmeasurable": true },
+      "Cha": { "value": 18, "tierIndex": 4 }
+    }
+  }
+}

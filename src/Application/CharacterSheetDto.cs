@@ -22,10 +22,19 @@ public sealed record CharacterSheetDto(
     string RankVersion);
 
 /// <summary>One ability on the wire: the 3–20 value, its driving metric and human
-/// explanation (FR-030), and the numeric rank <c>tierIndex</c> (FR-050).</summary>
+/// explanation (FR-030), and the numeric rank <c>tierIndex</c> (FR-050).
+///
+/// <para><c>Unmeasurable</c> (FR-017) is true when GitHub could not measure the ability
+/// at all (WIS, beyond measure) — the frontend renders it as ∞, ignoring <c>Value</c>.
+/// <c>Partial</c> (FR-018) is true when it was measured from a subset of its metrics
+/// (CON from account age alone) — still a real 3–20 value, annotated as partial. Both
+/// default to false, so the field addition is additive and every existing sheet is
+/// byte-identical. The backend still emits no ∞/name/colour (ADR-0011).</para></summary>
 public sealed record AbilityScoreDto(
     string Ability,
     int Value,
     string DrivingMetric,
     string Explanation,
-    int TierIndex);
+    int TierIndex,
+    bool Unmeasurable = false,
+    bool Partial = false);

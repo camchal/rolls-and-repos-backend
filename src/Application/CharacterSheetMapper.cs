@@ -28,5 +28,7 @@ public static class CharacterSheetMapper
             Value: ability.Value,
             DrivingMetric: ability.DrivingMetric.ToString(),
             Explanation: ability.Explanation,
-            TierIndex: ability.TierIndex);
+            TierIndex: ability.TierIndex,
+            Unmeasurable: ability.Unmeasurable,
+            Partial: ability.Partial);
 }

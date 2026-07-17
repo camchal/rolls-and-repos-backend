@@ -14,26 +14,55 @@ namespace Domain.Services;
 /// </summary>
 public static class AbilityScoreCalculator
 {
+    /// <summary>
+    /// The value carried by an unmeasurable ability (FR-017). The score floor: unmeasurable
+    /// abilities are excluded from class/rank, but a safe low sentinel means that even if a
+    /// consumer forgot to honour the flag it could never inflate the class or rank.
+    /// </summary>
+    internal const int UnmeasurableValue = 3;
+
     public static IReadOnlyList<ScoredAbility> Calculate(ProfileSnapshot snapshot, CalibrationTable calibration)
     {
         var str = Normalizer.Score(snapshot.ContributionsLastYear, calibration.CeilingFor(Metric.Contributions));
         var dex = Normalizer.Score(snapshot.DistinctLanguages, calibration.CeilingFor(Metric.DistinctLanguages));
         var intelligence = Normalizer.Score(snapshot.StarsTop100, calibration.CeilingFor(Metric.StarsTop100));
-        var wis = Normalizer.Score(Engagement(snapshot), calibration.CeilingFor(Metric.Engagement));
         var cha = Normalizer.Score(snapshot.Followers, calibration.CeilingFor(Metric.Followers));
 
-        // CON — blend continuous f(age) and f(streak), then round once (FR-013b).
         var fAge = Normalizer.Fraction(snapshot.AccountAgeDays, calibration.CeilingFor(Metric.AccountAgeDays));
-        var fStreak = Normalizer.Fraction(snapshot.LongestStreakDays, calibration.CeilingFor(Metric.LongestStreakDays));
-        var con = Normalizer.ScoreFromFraction((fAge + fStreak) / 2.0);
+
+        ScoredAbility con;
+        ScoredAbility wis;
+        if (snapshot.EngagementUnmeasurable)
+        {
+            // Contribution detail (PRs/reviews/issues + the daily streak) exceeded GitHub's
+            // per-query resource limit (DR-005). Never score from a phantom 0: CON degrades to
+            // account age alone (Partial, FR-018) and WIS is beyond measure (Unmeasurable, FR-017).
+            con = new ScoredAbility(
+                Ability.Con, Normalizer.ScoreFromFraction(fAge), Metric.AccountAgeDays,
+                AbilityExplanation.For(Ability.Con, snapshot), Partial: true);
+            wis = new ScoredAbility(
+                Ability.Wis, UnmeasurableValue, Metric.Engagement,
+                AbilityExplanation.For(Ability.Wis, snapshot), Unmeasurable: true);
+        }
+        else
+        {
+            // CON — blend continuous f(age) and f(streak), then round once (FR-013b).
+            var fStreak = Normalizer.Fraction(snapshot.LongestStreakDays, calibration.CeilingFor(Metric.LongestStreakDays));
+            con = new ScoredAbility(
+                Ability.Con, Normalizer.ScoreFromFraction((fAge + fStreak) / 2.0), Metric.AccountAgeDays,
+                AbilityExplanation.For(Ability.Con, snapshot));
+            wis = new ScoredAbility(
+                Ability.Wis, Normalizer.Score(Engagement(snapshot), calibration.CeilingFor(Metric.Engagement)),
+                Metric.Engagement, AbilityExplanation.For(Ability.Wis, snapshot));
+        }
 
         return
         [
             new ScoredAbility(Ability.Str, str, Metric.Contributions, AbilityExplanation.For(Ability.Str, snapshot)),
             new ScoredAbility(Ability.Dex, dex, Metric.DistinctLanguages, AbilityExplanation.For(Ability.Dex, snapshot)),
-            new ScoredAbility(Ability.Con, con, Metric.AccountAgeDays, AbilityExplanation.For(Ability.Con, snapshot)),
+            con,
             new ScoredAbility(Ability.Int, intelligence, Metric.StarsTop100, AbilityExplanation.For(Ability.Int, snapshot)),
-            new ScoredAbility(Ability.Wis, wis, Metric.Engagement, AbilityExplanation.For(Ability.Wis, snapshot)),
+            wis,
             new ScoredAbility(Ability.Cha, cha, Metric.Followers, AbilityExplanation.For(Ability.Cha, snapshot)),
         ];
     }

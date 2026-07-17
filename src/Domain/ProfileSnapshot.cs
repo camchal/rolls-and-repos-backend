@@ -43,4 +43,15 @@ public sealed record ProfileSnapshot
 
     /// <summary>Follower count (D-3) — CHA.</summary>
     public int? Followers { get; init; }
+
+    /// <summary>
+    /// True when GitHub could not supply the contribution detail — PRs, reviews, issues,
+    /// and the daily streak — within its per-query resource limit (DR-005, FR-017). When
+    /// set this flag is AUTHORITATIVE: derivation ignores <see cref="PullRequests"/>,
+    /// <see cref="ReviewsAndIssues"/> and <see cref="LongestStreakDays"/> entirely, so a
+    /// divergent flag/field state cannot mislead it. Its two effects are WIS becoming
+    /// "beyond measure" (FR-017) and CON being derived from account age alone (FR-018).
+    /// It never applies to a zero-activity account, whose fields are a genuine measured 0.
+    /// </summary>
+    public bool EngagementUnmeasurable { get; init; }
 }

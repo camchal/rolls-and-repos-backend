@@ -19,9 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- SEC-001: the query is a constant document, embedded so it can never be
-         built from user input. -->
+    <!-- SEC-001/SEC-014: both queries are constant documents, embedded so they can
+         never be built from user input. The reduced document is the resource-limit
+         fallback (DR-005) — a strict subset, not a runtime-edited string. -->
     <EmbeddedResource Include="GitHub\ProfileByLogin.graphql" />
+    <EmbeddedResource Include="GitHub\ProfileByLoginReduced.graphql" />
   </ItemGroup>
 
   <ItemGroup>

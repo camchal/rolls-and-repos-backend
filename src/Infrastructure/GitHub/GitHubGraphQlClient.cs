@@ -1,18 +1,28 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Application.Ports;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Infrastructure.GitHub;
 
 /// <summary>
-/// BE-7 — the <see cref="IGitHubProfileProvider"/> adapter (DR-001/002/003). It
-/// makes exactly one POST to the constant GraphQL endpoint (SEC-014), sending the
-/// login only as the <c>$login</c> variable (SEC-001) with the service token and a
-/// User-Agent. Control-flow outcomes (NotFound / non-User / Unavailable) are
-/// returned, never thrown (ADR-0004, FR-040): any transport failure, non-success
-/// status, over-sized or over-deep body, or GraphQL <c>errors[]</c> maps to
-/// Unavailable. The token is never logged. The response is read behind a byte cap
-/// and parsed with a bounded JSON depth (SEC-006/SEC-011).
+/// BE-7 — the <see cref="IGitHubProfileProvider"/> adapter (DR-001/002/003). It POSTs to
+/// the constant GraphQL endpoint (SEC-014), sending the login only as the <c>$login</c>
+/// variable (SEC-001) plus a server-computed 12-month <c>$from</c>/<c>$to</c> window,
+/// with the service token and a User-Agent. Control-flow outcomes (NotFound / non-User /
+/// Unavailable) are returned, never thrown (ADR-0004, FR-040): any transport failure,
+/// non-success status, over-sized or over-deep body, or GraphQL <c>errors[]</c> maps to
+/// Unavailable. The token is never logged; the response is read behind a byte cap and a
+/// bounded JSON depth (SEC-006/SEC-011).
+///
+/// <para>DR-005 — resource-limit fallback: hyper-active accounts make GitHub reject the
+/// full query with HTTP 200 + <c>RESOURCE_LIMITS_EXCEEDED</c> and null data. On exactly
+/// that signal the client issues ONE reduced query (a strict subset) and maps a still-valid,
+/// engagement-unmeasurable snapshot. The second call reserves its own budget slot (SEC-003)
+/// so per-IP rotation cannot use the fallback to double outbound spend; the reduced response
+/// can never itself trigger another fallback (terminal).</para>
 /// </summary>
 public sealed class GitHubGraphQlClient : IGitHubProfileProvider
 {
@@ -24,17 +34,70 @@ public sealed class GitHubGraphQlClient : IGitHubProfileProvider
     private readonly HttpClient _http;
     private readonly TimeProvider _clock;
     private readonly GitHubOptions _options;
+    private readonly GitHubBudget _budget;
+    private readonly ILogger<GitHubGraphQlClient> _logger;
 
-    public GitHubGraphQlClient(HttpClient http, TimeProvider clock, IOptions<GitHubOptions> options)
+    public GitHubGraphQlClient(
+        HttpClient http,
+        TimeProvider clock,
+        IOptions<GitHubOptions> options,
+        GitHubBudget budget,
+        ILogger<GitHubGraphQlClient> logger)
     {
         _http = http;
         _clock = clock;
         _options = options.Value;
+        _budget = budget;
+        _logger = logger;
     }
 
     public async Task<ProfileFetchOutcome> FetchAsync(string login, CancellationToken cancellationToken = default)
     {
-        using var request = GitHubGraphQlRequest.Build(login, _options);
+        // Capture "now" once (ADR-0006): the same instant builds the 12-month window AND
+        // resolves account age in the mapper, so the whole fetch is one reproducible tick.
+        var now = _clock.GetUtcNow();
+        var from = now.AddYears(-1);
+
+        var primary = await TrySendAsync(login, from, now, reduced: false, cancellationToken).ConfigureAwait(false);
+        if (primary is null)
+        {
+            return ProfileFetchOutcome.Unavailable.Instance;
+        }
+
+        if (!GitHubResponseMapper.IsResourceLimited(primary))
+        {
+            return GitHubResponseMapper.Map(primary, now, reduced: false);
+        }
+
+        // DR-005 — the account is too active for the full query. Reserve a second budget
+        // slot (SEC-003); if the budget is spent, degrade to Unavailable rather than spend
+        // unbudgeted quota. The login is logged only as a short hash (SEC-010).
+        var budgeted = _budget.TryAcquire();
+        _logger.LogInformation(
+            "GitHub resource limit exceeded; using reduced query. user {UserHash} fallbackBudgetAcquired {Acquired}",
+            HashLogin(login), budgeted);
+
+        if (!budgeted)
+        {
+            return ProfileFetchOutcome.Unavailable.Instance;
+        }
+
+        var reduced = await TrySendAsync(login, from, now, reduced: true, cancellationToken).ConfigureAwait(false);
+        return reduced is null
+            ? ProfileFetchOutcome.Unavailable.Instance
+            : GitHubResponseMapper.Map(reduced, now, reduced: true);
+    }
+
+    /// <summary>
+    /// Send one request and parse it. Returns the parsed <see cref="GraphQlResponse"/>, or
+    /// <c>null</c> for any outcome the caller should treat as Unavailable (transport failure,
+    /// non-success status, over-sized/over-deep/malformed body). A real caller cancellation
+    /// is rethrown — it is not a fetch outcome.
+    /// </summary>
+    private async Task<GraphQlResponse?> TrySendAsync(
+        string login, DateTimeOffset from, DateTimeOffset to, bool reduced, CancellationToken cancellationToken)
+    {
+        using var request = GitHubGraphQlRequest.Build(login, _options, from, to, reduced);
 
         HttpResponseMessage response;
         try
@@ -49,11 +112,11 @@ public sealed class GitHubGraphQlClient : IGitHubProfileProvider
         }
         catch (HttpRequestException)
         {
-            return ProfileFetchOutcome.Unavailable.Instance;
+            return null;
         }
         catch (TaskCanceledException)
         {
-            return ProfileFetchOutcome.Unavailable.Instance; // HttpClient timeout
+            return null; // HttpClient timeout
         }
 
         using (response)
@@ -62,28 +125,23 @@ public sealed class GitHubGraphQlClient : IGitHubProfileProvider
             // owns retry/backoff on the retryable subset.
             if (!response.IsSuccessStatusCode)
             {
-                return ProfileFetchOutcome.Unavailable.Instance;
+                return null;
             }
 
             var payload = await ReadCappedAsync(response, cancellationToken).ConfigureAwait(false);
             if (payload is null)
             {
-                return ProfileFetchOutcome.Unavailable.Instance; // over-sized body
+                return null; // over-sized body
             }
 
-            GraphQlResponse? parsed;
             try
             {
-                parsed = JsonSerializer.Deserialize<GraphQlResponse>(payload, ResponseJson);
+                return JsonSerializer.Deserialize<GraphQlResponse>(payload, ResponseJson);
             }
             catch (JsonException)
             {
-                return ProfileFetchOutcome.Unavailable.Instance; // malformed or over-deep (SEC-006)
+                return null; // malformed or over-deep (SEC-006)
             }
-
-            return parsed is null
-                ? ProfileFetchOutcome.Unavailable.Instance
-                : GitHubResponseMapper.Map(parsed, _clock.GetUtcNow());
         }
     }
 
@@ -106,5 +164,13 @@ public sealed class GitHubGraphQlClient : IGitHubProfileProvider
         }
 
         return buffer.ToArray();
+    }
+
+    /// <summary>A short, stable correlation hash of the login for logs — never the login
+    /// itself, never the token or any payload (SEC-010, NFR-012).</summary>
+    private static string HashLogin(string login)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(login.Trim().ToLowerInvariant()));
+        return Convert.ToHexString(hash.AsSpan(0, 4));
     }
 }

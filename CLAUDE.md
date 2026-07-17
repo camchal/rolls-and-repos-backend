@@ -49,7 +49,7 @@ traceable build plan). **Next phase: implementation — start at BE-1 / Phase 1.
 
 ## Key technical facts
 - Data source: GitHub **GraphQL** API, authenticated (unauth GraphQL is rejected).
-- One query per uncached lookup; 12-month contribution window (GraphQL hard limit).
+- One query per uncached lookup (rarely two: a hyper-active account that trips GitHub's `RESOURCE_LIMITS_EXCEEDED` gets one budgeted reduced-query fallback — ADR-0013/DR-005); 12-month contribution window (GraphQL hard limit).
 - Rate limits: 5,000 pts/hr primary; secondary ≤100 concurrent / ≤2,000 pts/min;
   honor `Retry-After`. Cache aggressively.
 - INT = stars summed over top-100 starred repos (documented cap).

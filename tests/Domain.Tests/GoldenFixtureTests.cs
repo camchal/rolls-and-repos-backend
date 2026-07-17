@@ -44,8 +44,10 @@ public sealed class GoldenFixtureTests
 
             Assert.Equal(expected!.Value, ability.Value);
             Assert.Equal(expected.TierIndex, ability.TierIndex);
-            Assert.InRange(ability.Value, 3, 20); // FR-011
-            Assert.False(string.IsNullOrWhiteSpace(ability.Explanation)); // FR-030
+            Assert.Equal(expected.Unmeasurable, ability.Unmeasurable); // FR-017
+            Assert.Equal(expected.Partial, ability.Partial); // FR-018
+            Assert.InRange(ability.Value, 3, 20); // FR-011 — the sentinel keeps even unmeasurable in range
+            Assert.False(string.IsNullOrWhiteSpace(ability.Explanation)); // FR-030 (honest even when unmeasurable)
         }
     }
 
@@ -76,7 +78,10 @@ public sealed class GoldenFixtureTests
     {
         // PII-guard: a golden snapshot must contain only the numeric account id and
         // numeric metrics — no logins, names, avatars, emails, or any string that
-        // could carry personal data (NFR-006, Constitution II).
+        // could carry personal data (NFR-006, Constitution II). Booleans are permitted:
+        // the only one is the `engagementUnmeasurable` measurability flag (FR-017/018),
+        // which carries no PII. A string or object here still fails — which is exactly
+        // why the "unmeasurable" state is a flag, not a value-object.
         string[] forbiddenKeys =
             ["login", "name", "avatar", "avatarurl", "email", "url", "bio", "company", "location"];
 
@@ -88,9 +93,10 @@ public sealed class GoldenFixtureTests
         {
             Assert.DoesNotContain(property.Name.ToLowerInvariant(), forbiddenKeys);
             Assert.True(
-                property.Value.ValueKind is JsonValueKind.Number or JsonValueKind.Null,
+                property.Value.ValueKind is JsonValueKind.Number or JsonValueKind.Null
+                    or JsonValueKind.True or JsonValueKind.False,
                 $"Fixture '{fileName}' snapshot field '{property.Name}' is {property.Value.ValueKind}; "
-                + "snapshots must be numeric-only.");
+                + "snapshots must be numeric (with the boolean measurability flag as the only exception).");
         }
     }
 }

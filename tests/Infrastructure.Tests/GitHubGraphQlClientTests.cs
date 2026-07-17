@@ -1,6 +1,8 @@
 using System.Net;
+using System.Text;
 using Application.Ports;
 using Infrastructure.GitHub;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Tests;
@@ -25,12 +27,47 @@ public sealed class GitHubGraphQlClientTests
         "repositories":{"nodes":[{"stargazerCount":100,"primaryLanguage":{"name":"C#"}}]}}}}
         """;
 
+    // A whole-query resource-limit rejection (HTTP 200, null data) — the DR-005 trigger.
+    private const string ResourceLimitJson =
+        """{"data":null,"errors":[{"message":"Resource limits for this query exceeded.","type":"RESOURCE_LIMITS_EXCEEDED"}]}""";
+
+    // A valid REDUCED-query response: calendar total only, no engagement totals or weeks.
+    private const string ReducedUserJson =
+        """
+        {"data":{"repositoryOwner":{"__typename":"User","login":"bagder","databaseId":772,
+        "avatarUrl":"https://avatars/bagder.png","createdAt":"2009-01-01T00:00:00Z",
+        "followers":{"totalCount":9000},
+        "contributionsCollection":{"contributionCalendar":{"totalContributions":5000}},
+        "repositories":{"nodes":[{"stargazerCount":30000,"primaryLanguage":{"name":"C"}}]}}}}
+        """;
+
     private static GitHubGraphQlClient Client(
-        StubHttpMessageHandler handler, GitHubOptions? options = null) =>
+        StubHttpMessageHandler handler, GitHubOptions? options = null, GitHubBudget? budget = null) =>
         new(
             new HttpClient(handler),
             TimeProvider.System,
-            Options.Create(options ?? new GitHubOptions { Token = "test-token", UserAgent = "rolls-and-repos" }));
+            Options.Create(options ?? new GitHubOptions { Token = "test-token", UserAgent = "rolls-and-repos" }),
+            budget ?? UnspentBudget(),
+            NullLogger<GitHubGraphQlClient>.Instance);
+
+    private static GitHubBudget UnspentBudget() =>
+        new(new TestTimeProvider(DateTimeOffset.UnixEpoch),
+            Options.Create(new GitHubBudgetOptions { Limit = 100, Window = TimeSpan.FromHours(1) }));
+
+    /// <summary>A stub that returns the given bodies in order (repeating the last), each HTTP 200.</summary>
+    private static StubHttpMessageHandler Sequence(params string[] bodies)
+    {
+        var index = 0;
+        return new StubHttpMessageHandler(_ =>
+        {
+            var body = bodies[Math.Min(index, bodies.Length - 1)];
+            index++;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+            };
+        });
+    }
 
     [Fact]
     [Trait("task", "BE-7")]
@@ -137,5 +174,49 @@ public sealed class GitHubGraphQlClientTests
 
         Assert.IsType<ProfileFetchOutcome.Unavailable>(
             await Client(new StubHttpMessageHandler(HttpStatusCode.OK, huge)).FetchAsync("octocat"));
+    }
+
+    [Fact]
+    [Trait("task", "DR-005")]
+    public async Task Resource_limit_falls_back_to_the_reduced_query_and_flags_engagement_unmeasurable()
+    {
+        var handler = Sequence(ResourceLimitJson, ReducedUserJson);
+
+        var found = Assert.IsType<ProfileFetchOutcome.Found>(await Client(handler).FetchAsync("bagder"));
+
+        var snapshot = found.Profile.Snapshot;
+        Assert.True(snapshot.EngagementUnmeasurable);
+        Assert.Null(snapshot.PullRequests);         // engagement detail was not requested…
+        Assert.Null(snapshot.ReviewsAndIssues);
+        Assert.Null(snapshot.LongestStreakDays);
+        Assert.Equal(5000, snapshot.ContributionsLastYear); // …but the cheap metrics are still exact
+        Assert.Equal(30000, snapshot.StarsTop100);
+        Assert.Equal(9000, snapshot.Followers);
+        Assert.Equal(2, handler.Requests.Count);     // primary + exactly one reduced fallback
+    }
+
+    [Fact]
+    [Trait("task", "SEC-T-6")]
+    public async Task Reduced_fallback_that_still_errors_is_unavailable_and_never_falls_back_again()
+    {
+        // Primary AND reduced both hit the resource limit; a third body is offered but must
+        // never be requested — the fallback is terminal (no infinite loop).
+        var handler = Sequence(ResourceLimitJson, ResourceLimitJson, ValidUserJson);
+
+        Assert.IsType<ProfileFetchOutcome.Unavailable>(await Client(handler).FetchAsync("bagder"));
+        Assert.Equal(2, handler.Requests.Count);     // primary + one reduced, then stop
+    }
+
+    [Fact]
+    [Trait("task", "SEC-003")]
+    public async Task Fallback_consumes_a_budget_slot_and_degrades_when_the_budget_is_spent()
+    {
+        var handler = Sequence(ResourceLimitJson, ReducedUserJson);
+        var spent = new GitHubBudget(
+            new TestTimeProvider(DateTimeOffset.UnixEpoch),
+            Options.Create(new GitHubBudgetOptions { Limit = 0, Window = TimeSpan.FromHours(1) }));
+
+        Assert.IsType<ProfileFetchOutcome.Unavailable>(await Client(handler, budget: spent).FetchAsync("bagder"));
+        Assert.Single(handler.Requests);            // primary only — the fallback was refused a budget slot
     }
 }

@@ -15,7 +15,34 @@ namespace Infrastructure.GitHub;
 /// </summary>
 internal static class GitHubResponseMapper
 {
-    public static ProfileFetchOutcome Map(GraphQlResponse response, DateTimeOffset now)
+    /// <summary>The GraphQL error type GitHub returns (HTTP 200, null data) when a query
+    /// exceeds its per-query resource budget — permanent for that account+query, not
+    /// transient (DR-005). Matched ordinally against the untrusted upstream string.</summary>
+    private const string ResourceLimitsExceeded = "RESOURCE_LIMITS_EXCEEDED";
+
+    /// <summary>
+    /// True iff this is a whole-query resource-limit rejection: no owner resolved AND
+    /// <em>every</em> error is <c>RESOURCE_LIMITS_EXCEEDED</c> (DR-005). GitHub returns this
+    /// as either <c>data:null</c> or <c>data:{repositoryOwner:null}</c> (the shape depends on
+    /// the query), so the owner-null check covers both. Fail-closed — a mixed/unrecognized
+    /// <c>errors[]</c>, or a rejection that still resolved an owner (real partial data), is
+    /// NOT a resource-limit case and stays on the Unavailable path via <see cref="Map"/>. The
+    /// caller checks this only on the primary response, never the reduced one, so a fallback
+    /// can never itself trigger another fallback.
+    /// </summary>
+    public static bool IsResourceLimited(GraphQlResponse response) =>
+        response.Data?.RepositoryOwner is null
+        && response.Errors is { Count: > 0 } errors
+        && errors.All(e => string.Equals(e.Type, ResourceLimitsExceeded, StringComparison.Ordinal));
+
+    /// <summary>
+    /// Project a parsed response into an outcome. <paramref name="reduced"/> marks the
+    /// response as coming from the reduced fallback query (DR-005): the engagement detail
+    /// (PRs/reviews/issues + daily streak) was never requested, so it is recorded as
+    /// unmeasurable rather than a measured zero. Any <c>errors[]</c> here — including on a
+    /// reduced response — maps to Unavailable (fail-closed, terminal).
+    /// </summary>
+    public static ProfileFetchOutcome Map(GraphQlResponse response, DateTimeOffset now, bool reduced = false)
     {
         if (response.Errors is { Count: > 0 })
         {
@@ -48,17 +75,21 @@ internal static class GitHubResponseMapper
         var contributions = owner.ContributionsCollection;
         var calendar = contributions?.ContributionCalendar;
 
+        // On the reduced fallback the engagement detail was not requested, so it is
+        // unmeasurable (null + flag), NOT a measured zero (DR-005, FR-017/018). The
+        // contribution total, stars, languages, age, and followers are still exact.
         var snapshot = new ProfileSnapshot
         {
             AccountId = accountId,
             ContributionsLastYear = calendar?.TotalContributions,
             DistinctLanguages = DistinctLanguages(owner.Repositories),
             AccountAgeDays = AccountAgeDays(owner.CreatedAt, now),
-            LongestStreakDays = LongestStreak(calendar),
+            LongestStreakDays = reduced ? null : LongestStreak(calendar),
             StarsTop100 = StarSum(owner.Repositories),
-            PullRequests = contributions?.TotalPullRequestContributions,
-            ReviewsAndIssues = ReviewsAndIssues(contributions),
+            PullRequests = reduced ? null : contributions?.TotalPullRequestContributions,
+            ReviewsAndIssues = reduced ? null : ReviewsAndIssues(contributions),
             Followers = owner.Followers?.TotalCount,
+            EngagementUnmeasurable = reduced,
         };
 
         return new ProfileFetchOutcome.Found(new FetchedProfile(snapshot, GitHubAccountType.User, owner.Login, avatarUrl));
