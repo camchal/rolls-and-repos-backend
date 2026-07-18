@@ -1,0 +1,48 @@
+{
+  "name": "engagement-unmeasurable-differentiates-fighter",
+  "description": "FR-024 differentiation (1 of 2): an unmeasurable-WIS account whose measurable stats make it a Fighter (contribution-heavy, few stars). Its sibling is stars-heavy \u2192 Wizard \u2014 proving that excluding the unmeasurable WIS from class/rank does NOT collapse different accounts into one bucket.",
+  "calibrationVersion": "v1-pilot",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 8001,
+    "contributionsLastYear": 8000,
+    "distinctLanguages": 3,
+    "accountAgeDays": 1500,
+    "starsTop100": 0,
+    "followers": 3,
+    "engagementUnmeasurable": true
+  },
+  "expected": {
+    "class": "Fighter",
+    "level": 17,
+    "overallRank": 4,
+    "abilities": {
+      "Str": {
+        "value": 19,
+        "tierIndex": 4
+      },
+      "Dex": {
+        "value": 9,
+        "tierIndex": 1
+      },
+      "Con": {
+        "value": 15,
+        "tierIndex": 3,
+        "partial": true
+      },
+      "Int": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Wis": {
+        "value": 3,
+        "tierIndex": 0,
+        "unmeasurable": true
+      },
+      "Cha": {
+        "value": 8,
+        "tierIndex": 1
+      }
+    }
+  }
+}

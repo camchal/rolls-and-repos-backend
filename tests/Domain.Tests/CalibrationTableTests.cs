@@ -14,20 +14,20 @@ public sealed class CalibrationTableTests
 {
     private static readonly IReadOnlyDictionary<Metric, int> ExpectedCeilings = new Dictionary<Metric, int>
     {
-        [Metric.Contributions]     = 10_000,
-        [Metric.DistinctLanguages] = 15,
-        [Metric.AccountAgeDays]    = 5_475,
-        [Metric.LongestStreakDays] = 365,
-        [Metric.StarsTop100]       = 50_000,
-        [Metric.Engagement]        = 5_000,
-        [Metric.Followers]         = 25_000,
+        [Metric.Contributions]     = 14_000,
+        [Metric.DistinctLanguages] = 49,
+        [Metric.AccountAgeDays]    = 39_000,
+        [Metric.LongestStreakDays] = 509,
+        [Metric.StarsTop100]       = 440,
+        [Metric.Engagement]        = 2_900,
+        [Metric.Followers]         = 180,
     };
 
     [Fact]
     [Trait("task", "DOM-3")]
-    public void Default_version_is_the_uncalibrated_placeholder()
+    public void Default_version_is_the_v1_pilot_calibration()
     {
-        Assert.Equal("v0-uncalibrated", CalibrationTable.Default.CalibrationVersion);
+        Assert.Equal("v1-pilot", CalibrationTable.Default.CalibrationVersion);
     }
 
     [Fact]

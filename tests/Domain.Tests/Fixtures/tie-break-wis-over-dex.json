@@ -1,25 +1,48 @@
 {
   "name": "tie-break-wis-over-dex",
-  "description": "DEX and WIS both max out (20) while others floor. The class tie-break INT>WIS>DEX>CHA>CON>STR must pick WIS (Cleric) over DEX. FR-020, FR-021.",
-  "calibrationVersion": "v0-uncalibrated",
+  "description": "WIS and DEX tie at the top (both 14); the fixed tie-break order INT>WIS>DEX>CHA>CON>STR (FR-021) resolves it to WIS \u2192 Cleric.",
+  "calibrationVersion": "v1-pilot",
   "rankVersion": "v0",
   "snapshot": {
-    "accountId": 3,
-    "distinctLanguages": 15,
-    "pullRequests": 2500,
-    "reviewsAndIssues": 2500
+    "accountId": 7,
+    "contributionsLastYear": 100,
+    "distinctLanguages": 12,
+    "accountAgeDays": 500,
+    "longestStreakDays": 5,
+    "starsTop100": 0,
+    "pullRequests": 90,
+    "reviewsAndIssues": 83,
+    "followers": 1
   },
   "expected": {
     "class": "Cleric",
-    "level": 1,
-    "overallRank": 5,
+    "level": 11,
+    "overallRank": 3,
     "abilities": {
-      "Str": { "value": 3, "tierIndex": 0 },
-      "Dex": { "value": 20, "tierIndex": 5 },
-      "Con": { "value": 3, "tierIndex": 0 },
-      "Int": { "value": 3, "tierIndex": 0 },
-      "Wis": { "value": 20, "tierIndex": 5 },
-      "Cha": { "value": 3, "tierIndex": 0 }
+      "Str": {
+        "value": 11,
+        "tierIndex": 2
+      },
+      "Dex": {
+        "value": 14,
+        "tierIndex": 3
+      },
+      "Con": {
+        "value": 10,
+        "tierIndex": 1
+      },
+      "Int": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Wis": {
+        "value": 14,
+        "tierIndex": 3
+      },
+      "Cha": {
+        "value": 5,
+        "tierIndex": 0
+      }
     }
   }
 }

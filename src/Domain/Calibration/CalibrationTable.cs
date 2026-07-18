@@ -33,22 +33,28 @@ public sealed record CalibrationTable
             : throw new KeyNotFoundException($"No Cmax calibrated for metric '{metric}'.");
 
     /// <summary>
-    /// The current placeholder calibration (FR-014). Median-developer calibration
-    /// from ≥150 sampled profiles is deferred; until then output is labeled
-    /// <c>v0-uncalibrated</c>. Bump the version when any ceiling changes.
+    /// The <c>v1-pilot</c> calibration (FR-014), fit from a sample of real active
+    /// developers (n=66, sourced from the public Events firehose then filtered for
+    /// bots/throwaways). Anchored for SPREAD, not a flat median: the "everyone-does-it"
+    /// metrics (contributions, age, languages) sit solidly above the floor for any
+    /// active dev, while the achievement metrics (stars, followers) anchor a high
+    /// percentile so most devs sit low and standouts differentiate the character.
+    /// Still a pilot — ≥150 samples would firm the exact ceilings. Bump the version
+    /// when any ceiling changes; a golden test pins version + ceilings so a silent edit
+    /// fails the build.
     /// </summary>
     public static CalibrationTable Default { get; } = new()
     {
-        CalibrationVersion = "v0-uncalibrated",
+        CalibrationVersion = "v1-pilot",
         Cmax = new Dictionary<Metric, int>
         {
-            [Metric.Contributions]     = 10_000, // an exceptional year of activity
-            [Metric.DistinctLanguages] = 15,     // a broad polyglot
-            [Metric.AccountAgeDays]    = 5_475,  // ~15 years, near GitHub's own age
-            [Metric.LongestStreakDays] = 365,    // a full year unbroken
-            [Metric.StarsTop100]       = 50_000, // widely-studied body of work
-            [Metric.Engagement]        = 5_000,  // prolific PRs + reviews + issues
-            [Metric.Followers]         = 25_000, // a large community following
+            [Metric.Contributions]     = 14_000, // median ~780/yr; anchored so p99 (~8k) reaches ~19
+            [Metric.DistinctLanguages] = 49,     // median ~4 distinct primary languages
+            [Metric.AccountAgeDays]    = 39_000, // high: age barely varies among real devs
+            [Metric.LongestStreakDays] = 509,    // median ~12-day streak; a year-plus streak is "eternal" (FR-019)
+            [Metric.StarsTop100]       = 440,    // median ~2 stars; a notable body of work anchors ~17
+            [Metric.Engagement]        = 2_900,  // achievement-shaped; the p90 dev anchors ~17
+            [Metric.Followers]         = 180,    // median dev ~6 followers; ~70 anchors ~17
         },
     };
 }

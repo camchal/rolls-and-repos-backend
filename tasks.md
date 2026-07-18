@@ -127,8 +127,13 @@ Rule (ADR-0001).
 
 ---
 
+## Phase 10 — Cmax calibration (v1-pilot) ✅
+- ✅ **CAL-1** Empirically calibrate the `Cmax` ceilings from real active developers (FR-014). — *Done:* sampled active devs via the public Events firehose, filtered out bots (superhuman commit counts) + throwaways (<180d) + non-users (~68% of the raw firehose), n=44 clean. **Finding:** median=11 is mathematically incompatible with the log curve on real heavy-tailed data → **anchored for spread** instead (everyday metrics sit above the floor; stars/followers anchor a high percentile). New `Cmax` set + `CalibrationVersion` `v0-uncalibrated`→`v1-pilot`; all golden fixtures re-blessed (intent-critical ones redesigned to still test under v1); `CalibrationTableTests`/`UnmeasurableDerivationTests` updated; FR-014 rewritten. 169 tests green. *Deferred:* widen to ≥150 profiles to firm the exact ceilings and promote `v1-pilot`→`v1`.
+
+---
+
 ## Deferred (by design)
-- **Cmax calibration** — recalibrate DOM-3 constants from ≥150 sampled profiles once the app runs; bump `calibrationVersion` (FR-014). Blocked on Phases 2–5.
+- **Cmax calibration to ≥150** — `v1-pilot` shipped from n=44 (Phase 10 / CAL-1); widen the active-dev sample to ≥150 to firm the ceilings and promote `v1-pilot`→`v1` (FR-014).
 - **Deployment** — host choice + TLS termination; not scoped until the app works (plan §9, security §9).
 
 ## Recurring
