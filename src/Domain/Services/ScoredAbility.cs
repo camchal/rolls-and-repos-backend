@@ -20,4 +20,5 @@ public sealed record ScoredAbility(
     Metric DrivingMetric,
     string Explanation,
     bool Unmeasurable = false,
-    bool Partial = false);
+    bool Partial = false,
+    bool Eternal = false);

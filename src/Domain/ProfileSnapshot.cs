@@ -54,4 +54,11 @@ public sealed record ProfileSnapshot
     /// It never applies to a zero-activity account, whose fields are a genuine measured 0.
     /// </summary>
     public bool EngagementUnmeasurable { get; init; }
+
+    /// <summary>
+    /// True when the measured longest streak fills the whole 12-month window (DR-003), so the
+    /// TRUE streak runs past what one query can see and its length is unmeasurable (FR-019). Set
+    /// by Infrastructure. When true, CON takes the streak at its maximum and is marked "eternal".
+    /// </summary>
+    public bool StreakAtMeasurableLimit { get; init; }
 }

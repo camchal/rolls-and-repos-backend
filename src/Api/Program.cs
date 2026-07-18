@@ -40,6 +40,20 @@ builder.Services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<Forwar
     options.KnownProxies.Clear();
     options.KnownIPNetworks.Clear();
 
+    // Managed-edge mode (Cloud Run et al.): the container is only reachable through the
+    // platform's own front end, whose IPs are dynamic. Leaving Known* empty makes the
+    // middleware skip the source-IP check and trust exactly TrustedProxyHops immediate
+    // hops — enough to honour X-Forwarded-Proto (kills the HTTPS-redirect loop behind
+    // edge TLS) and X-Forwarded-For (real client IP for per-IP limiting, SEC-003). A
+    // deliberate, bounded relaxation of SEC-004, opt-in per deployment and never on by
+    // default (SEC-T-5 still holds when TrustedProxyHops == 0).
+    if (allowlist.Value.TrustedProxyHops > 0)
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = allowlist.Value.TrustedProxyHops;
+        return;
+    }
+
     var trustedProxies = new List<IPAddress>();
     foreach (var proxy in allowlist.Value.KnownProxies)
     {

@@ -15,4 +15,16 @@ public sealed class ForwardedHeadersConfig
     /// (Trusted CIDR networks can be added here when a concrete deploy topology exists.)
     /// </summary>
     public string[] KnownProxies { get; set; } = [];
+
+    /// <summary>
+    /// Number of upstream proxy hops to trust <em>without</em> pinning their IPs, for
+    /// managed-edge hosts (e.g. Cloud Run) whose front-end addresses are dynamic but
+    /// where the container is only reachable through that front end. 0 (default) ⇒
+    /// strict: only the explicit <see cref="KnownProxies"/> allowlist is honoured
+    /// (SEC-004). &gt;0 ⇒ trust that many immediate hops so <c>X-Forwarded-Proto</c>
+    /// (fixes the HTTPS redirect behind edge TLS) and <c>X-Forwarded-For</c> (real
+    /// client IP for per-IP limiting, SEC-003) are applied. Set to 1 on Cloud Run, 2
+    /// if another proxy (e.g. Cloudflare) also fronts the API. Opt-in per deployment.
+    /// </summary>
+    public int TrustedProxyHops { get; set; }
 }

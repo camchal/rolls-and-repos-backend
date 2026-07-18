@@ -20,6 +20,10 @@ internal static class GitHubResponseMapper
     /// transient (DR-005). Matched ordinally against the untrusted upstream string.</summary>
     private const string ResourceLimitsExceeded = "RESOURCE_LIMITS_EXCEEDED";
 
+    /// <summary>The GraphQL contribution window is one year (DR-003); a longest streak that meets
+    /// or exceeds it has filled the window, so its true length runs past what we can measure (FR-019).</summary>
+    private const int StreakWindowDays = 365;
+
     /// <summary>
     /// True iff this is a whole-query resource-limit rejection: no owner resolved AND
     /// <em>every</em> error is <c>RESOURCE_LIMITS_EXCEEDED</c> (DR-005). GitHub returns this
@@ -74,6 +78,7 @@ internal static class GitHubResponseMapper
 
         var contributions = owner.ContributionsCollection;
         var calendar = contributions?.ContributionCalendar;
+        var longestStreak = reduced ? null : LongestStreak(calendar);
 
         // On the reduced fallback the engagement detail was not requested, so it is
         // unmeasurable (null + flag), NOT a measured zero (DR-005, FR-017/018). The
@@ -84,12 +89,15 @@ internal static class GitHubResponseMapper
             ContributionsLastYear = calendar?.TotalContributions,
             DistinctLanguages = DistinctLanguages(owner.Repositories),
             AccountAgeDays = AccountAgeDays(owner.CreatedAt, now),
-            LongestStreakDays = reduced ? null : LongestStreak(calendar),
+            LongestStreakDays = longestStreak,
             StarsTop100 = StarSum(owner.Repositories),
             PullRequests = reduced ? null : contributions?.TotalPullRequestContributions,
             ReviewsAndIssues = reduced ? null : ReviewsAndIssues(contributions),
             Followers = owner.Followers?.TotalCount,
             EngagementUnmeasurable = reduced,
+            // A streak that fills the whole 12-month window runs past what we can see, so its
+            // true length is unmeasurable and it is marked "eternal" (FR-019).
+            StreakAtMeasurableLimit = longestStreak is >= StreakWindowDays,
         };
 
         return new ProfileFetchOutcome.Found(new FetchedProfile(snapshot, GitHubAccountType.User, owner.Login, avatarUrl));

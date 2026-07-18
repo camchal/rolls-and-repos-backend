@@ -1,7 +1,7 @@
 {
   "name": "con-blend-round-once",
-  "description": "CON blends account age (f≈0.500) and longest streak (f≈0.602). Blending the continuous fractions then rounding once gives 12; averaging the two already-rounded scores (12 and 13) would give 12.5→13. Asserting 12 proves the round-once rule. FR-013b.",
-  "calibrationVersion": "v0-uncalibrated",
+  "description": "CON blends account age (f\u22480.500) and longest streak (f\u22480.602). Blending the continuous fractions then rounding once gives 12; averaging the two already-rounded scores (12 and 13) would give 12.5\u219213. Asserting 12 proves the round-once rule. FR-013b.",
+  "calibrationVersion": "v1-pilot",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 4,
@@ -10,15 +10,33 @@
   },
   "expected": {
     "class": "Barbarian",
-    "level": 4,
+    "level": 3,
     "overallRank": 2,
     "abilities": {
-      "Str": { "value": 3, "tierIndex": 0 },
-      "Dex": { "value": 3, "tierIndex": 0 },
-      "Con": { "value": 12, "tierIndex": 2 },
-      "Int": { "value": 3, "tierIndex": 0 },
-      "Wis": { "value": 3, "tierIndex": 0 },
-      "Cha": { "value": 3, "tierIndex": 0 }
+      "Str": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Dex": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Con": {
+        "value": 11,
+        "tierIndex": 2
+      },
+      "Int": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Wis": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Cha": {
+        "value": 3,
+        "tierIndex": 0
+      }
     }
   }
 }

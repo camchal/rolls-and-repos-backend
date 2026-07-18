@@ -48,6 +48,9 @@ public sealed record ExpectedAbility
 
     /// <summary>Measured from a subset of metrics, e.g. CON from age alone (FR-018). Optional, defaults false.</summary>
     public bool Partial { get; init; }
+
+    /// <summary>Streak filled the window so its true length is unmeasurable (FR-019). Optional, defaults false.</summary>
+    public bool Eternal { get; init; }
 }
 
 public static class GoldenFixtures

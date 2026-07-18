@@ -1,30 +1,48 @@
 {
   "name": "typical-mid-range",
-  "description": "A well-rounded active developer landing across the mid tiers. Exercises general score/level derivation and the CON-over-STR tie-break at value 18 (Barbarian). Inputs chosen so every score rounds with a comfortable margin. FR-010, FR-020, FR-021, FR-022.",
-  "calibrationVersion": "v0-uncalibrated",
+  "description": "A median active developer (v1-pilot): solid on everyday stats (contributions, age), low on achievement stats (stars, followers) \u2014 the typical real dev. FR-010/013.",
+  "calibrationVersion": "v1-pilot",
   "rankVersion": "v0",
   "snapshot": {
-    "accountId": 5,
-    "contributionsLastYear": 3232,
-    "distinctLanguages": 9,
-    "accountAgeDays": 3432,
-    "longestStreakDays": 127,
-    "starsTop100": 2005,
-    "pullRequests": 259,
-    "reviewsAndIssues": 331,
-    "followers": 364
+    "accountId": 51,
+    "contributionsLastYear": 750,
+    "distinctLanguages": 3,
+    "accountAgeDays": 2250,
+    "longestStreakDays": 13,
+    "starsTop100": 0,
+    "pullRequests": 14,
+    "reviewsAndIssues": 14,
+    "followers": 2
   },
   "expected": {
-    "class": "Barbarian",
-    "level": 18,
-    "overallRank": 4,
+    "class": "Fighter",
+    "level": 14,
+    "overallRank": 3,
     "abilities": {
-      "Str": { "value": 18, "tierIndex": 4 },
-      "Dex": { "value": 17, "tierIndex": 4 },
-      "Con": { "value": 18, "tierIndex": 4 },
-      "Int": { "value": 15, "tierIndex": 3 },
-      "Wis": { "value": 16, "tierIndex": 3 },
-      "Cha": { "value": 13, "tierIndex": 2 }
+      "Str": {
+        "value": 15,
+        "tierIndex": 3
+      },
+      "Dex": {
+        "value": 9,
+        "tierIndex": 1
+      },
+      "Con": {
+        "value": 13,
+        "tierIndex": 2
+      },
+      "Int": {
+        "value": 3,
+        "tierIndex": 0
+      },
+      "Wis": {
+        "value": 10,
+        "tierIndex": 1
+      },
+      "Cha": {
+        "value": 7,
+        "tierIndex": 0
+      }
     }
   }
 }

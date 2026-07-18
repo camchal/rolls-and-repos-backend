@@ -1,0 +1,50 @@
+{
+  "name": "eternal-streak",
+  "description": "Eternal streak (FR-019): the longest streak filled the whole 12-month window, so its true length runs past what one query can see and is unmeasurable. StreakAtMeasurableLimit is authoritative: CON takes the streak at maximum and is flagged eternal (the frontend renders it as beyond-measure). Everyone else's streak is scored by the normal curve, unchanged.",
+  "calibrationVersion": "v1-pilot",
+  "rankVersion": "v0",
+  "snapshot": {
+    "accountId": 365,
+    "contributionsLastYear": 1000,
+    "distinctLanguages": 5,
+    "accountAgeDays": 3000,
+    "longestStreakDays": 365,
+    "starsTop100": 10,
+    "pullRequests": 100,
+    "reviewsAndIssues": 100,
+    "followers": 20,
+    "streakAtMeasurableLimit": true
+  },
+  "expected": {
+    "class": "Barbarian",
+    "level": 15,
+    "overallRank": 4,
+    "abilities": {
+      "Str": {
+        "value": 15,
+        "tierIndex": 3
+      },
+      "Dex": {
+        "value": 11,
+        "tierIndex": 2
+      },
+      "Con": {
+        "value": 18,
+        "tierIndex": 4,
+        "eternal": true
+      },
+      "Int": {
+        "value": 10,
+        "tierIndex": 1
+      },
+      "Wis": {
+        "value": 14,
+        "tierIndex": 3
+      },
+      "Cha": {
+        "value": 13,
+        "tierIndex": 2
+      }
+    }
+  }
+}

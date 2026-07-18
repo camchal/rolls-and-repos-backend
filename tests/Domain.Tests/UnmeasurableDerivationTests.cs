@@ -50,7 +50,7 @@ public sealed class UnmeasurableDerivationTests
 
         var con = a.Abilities.Single(x => x.Ability == Ability.Con);
         Assert.True(con.Partial);
-        Assert.Equal(17, con.Value); // age-only (age 1000) — NOT the 18 a 365-day streak would give
+        Assert.Equal(14, con.Value); // age-only (age 1000, v1 Cmax) — NOT the 16 a 365-day streak would give
     }
 
     [Fact]

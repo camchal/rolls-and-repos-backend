@@ -25,8 +25,11 @@ internal static class AbilityExplanation
         Ability.Con => snapshot.EngagementUnmeasurable
             ? $"{Number(snapshot.AccountAgeDays)} days on GitHub; the contribution streak is beyond "
                 + "GitHub's measurement limit, so Constitution is from account age alone."
-            : $"{Number(snapshot.AccountAgeDays)} days on GitHub with a "
-                + $"{Number(snapshot.LongestStreakDays)}-day longest streak.",
+            : snapshot.StreakAtMeasurableLimit
+                ? $"{Number(snapshot.AccountAgeDays)} days on GitHub with an eternal contribution streak "
+                    + "that runs past GitHub's one-year measurement window."
+                : $"{Number(snapshot.AccountAgeDays)} days on GitHub with a "
+                    + $"{Number(snapshot.LongestStreakDays)}-day longest streak.",
 
         Ability.Int => $"{Number(snapshot.StarsTop100)} stars across the top 100 starred repos.",
 

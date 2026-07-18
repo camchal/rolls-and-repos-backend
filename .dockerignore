@@ -1,0 +1,17 @@
+# Keep the build context tiny: only src/ + Directory.Build.props are copied.
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.idea/
+tests/
+docs/
+specs/
+.specify/
+scripts/
+contract/
+*.md
+.pre-commit-config.yaml
+Dockerfile
+.dockerignore
