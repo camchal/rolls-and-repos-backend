@@ -22,6 +22,7 @@ until the prior one passes review against the constitution.
 | `docs/adr/` | Decisions register + ADRs (rationale for every boundary-shaping choice). |
 | `security.md` | Living threat model + SEC-nnn control register (§7a), revisited each pass. |
 | `tasks.md` | Ordered, phased build plan; every task cites its FR/NFR/DR/ADR/SEC IDs. |
+| `loadtest/README.md` | Docker-based abuse/bot-attack load simulation. Runs the real API image against a mock GitHub (never hits real GitHub) and renders a visual report; proves the rate-limit + budget-guard controls (SEC-003). |
 
 ## Explicitly rejected (do not add)
 MediatR · AutoMapper · OneOf/LanguageExt · Redis · StrawberryShake · API

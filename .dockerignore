@@ -11,6 +11,8 @@ specs/
 .specify/
 scripts/
 contract/
+loadtest/
+diagrams/
 *.md
 .pre-commit-config.yaml
 Dockerfile

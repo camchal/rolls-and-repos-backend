@@ -1,0 +1,20 @@
+{
+  "name": "rolls-and-repos-loadtest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Abuse/bot-attack load simulation for the Rolls & Repos API. Never hits real GitHub — a local mock stands in and counts every outbound call.",
+  "scripts": {
+    "certs": "bash certs/gen-certs.sh",
+    "up": "npm run certs && docker compose up -d --build",
+    "bench": "node run.mjs all",
+    "report": "node report.mjs",
+    "all": "npm run up && node run.mjs all && npm run report",
+    "logs": "docker compose logs -f api",
+    "down": "docker compose down",
+    "clean": "docker compose down -v && rm -rf results report.html certs/ca.pem certs/server.crt certs/server.key certs/*.srl"
+  },
+  "dependencies": {
+    "autocannon": "^7.15.0"
+  }
+}
