@@ -12,7 +12,7 @@ implementation.
 
 ```
 constitution  →  spec  →  plan  →  tasks  →  implement
-   (done)       (draft)   (next)   (later)    (later)
+   (done)       (done)   (done)   (done)     (done)
 ```
 
 1. **Constitution** — the non-negotiable project principles.
@@ -20,21 +20,36 @@ constitution  →  spec  →  plan  →  tasks  →  implement
 2. **Spec** — WHAT the product does and WHY. No technology. Numbered,
    testable requirements + the full stat-derivation logic.
    → [`specs/001-core-character-sheet/spec.md`](specs/001-core-character-sheet/spec.md)
-3. **Plan** — HOW. Architecture, stack, data flow. *(not yet written)*
-4. **Tasks** — ordered, testable work items derived from the plan. *(not yet)*
+3. **Plan** — HOW. Architecture, stack, data flow.
+   → [`plan.md`](plan.md) · [`architecture.md`](architecture.md)
+4. **Tasks** — ordered, testable work items derived from the plan; every task
+   cites its FR/NFR/DR/ADR/SEC IDs. → [`tasks.md`](tasks.md)
 5. **Implement** — code that satisfies tasks; tests trace to requirements.
 
 ## Current status
 
+**Implementation complete; pre-go-live hardening in progress.** The .NET 10
+Clean-Architecture backend (all phases) and the separate React+TS frontend are
+built, tested, containerized for Cloud Run, and load-tested. We have **not gone
+live yet**.
+
 | Artifact | State |
 |----------|-------|
 | Constitution v1.0.0 | ✅ ratified |
-| Core Character Sheet spec | 📝 draft — 4 open questions to resolve |
-| Plan | ⬜ not started |
-| Tasks | ⬜ not started |
+| Core Character Sheet spec + requirements | ✅ drafted (open: empirical `Cmax` calibration) |
+| Plan + architecture | ✅ drafted |
+| Tasks (phased, ID-traceable) | ✅ written |
+| Backend (.NET 10 Clean Architecture) | ✅ implemented + tested |
+| Frontend (React+TS, separate repo) | ✅ implemented + tested |
+| Containerization (Cloud Run) + load test | ✅ done |
+| Threat model (`security.md`) | ✅ Pass 5 — controls reconciled to shipped code |
+| Go-live | ⬜ pre-go-live hardening in progress |
 
 ## Next step
 
-Resolve the four open questions at the bottom of the
-[spec](specs/001-core-character-sheet/spec.md#12-open-questions-rollup), then the
-spec is ready for the planning phase.
+Pre-go-live hardening and deploy. See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the
+runbook + checklist and [`security.md`](security.md) §11 for the
+security-load-bearing runtime settings. The container supply-chain gates
+(digest-pinned base images + Trivy + `docker` Dependabot) landed in this security
+pass; the remaining open item is empirical `Cmax` calibration (see
+[CLAUDE.md](CLAUDE.md) "Current status").
