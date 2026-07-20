@@ -1,7 +1,7 @@
 {
   "name": "maxed",
-  "description": "Every metric at its calibration ceiling \u2014 proves v=Cmax\u2192score 20, the top tier, and Level 20. FR-013, FR-050.",
-  "calibrationVersion": "v1-pilot",
+  "description": "Every metric at its calibration ceiling - proves v=Cmax\u2192score 20, the top tier, and Level 20. FR-013, FR-050.",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 2,

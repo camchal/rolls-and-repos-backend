@@ -1,7 +1,7 @@
 {
   "name": "engagement-unmeasurable-tie-among-measurable",
   "description": "Tie edge case (FR-021/FR-024): every measurable ability is maxed at 20 (metrics at the v1 ceilings) while WIS is unmeasurable. The class resolves via the residual tie-break among MEASURABLE abilities \u2192 Wizard, and never crashes trying to match a global max held only by the excluded WIS.",
-  "calibrationVersion": "v1-pilot",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 4020,

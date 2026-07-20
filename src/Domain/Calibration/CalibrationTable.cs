@@ -1,13 +1,13 @@
 namespace Domain.Calibration;
 
 /// <summary>
-/// DOM-3 — the versioned per-metric normalization ceilings (<c>Cmax</c>) plus the
+/// DOM-3 - the versioned per-metric normalization ceilings (<c>Cmax</c>) plus the
 /// <see cref="CalibrationVersion"/> that stamps every sheet (FR-014, FR-015).
 ///
 /// <para>
 /// A <c>Cmax</c> is the raw metric value that maps to the top of the log curve
-/// (score 20 / Level 20). Ceilings are keyed by <see cref="Metric"/> — not by
-/// ability — so a raw value normalizes identically wherever it is used (e.g.
+/// (score 20 / Level 20). Ceilings are keyed by <see cref="Metric"/> - not by
+/// ability - so a raw value normalizes identically wherever it is used (e.g.
 /// contributions drive both STR and Level; account age drives both CON and Level
 /// tenure), which prevents two ceilings drifting apart for one underlying metric.
 /// </para>
@@ -33,28 +33,29 @@ public sealed record CalibrationTable
             : throw new KeyNotFoundException($"No Cmax calibrated for metric '{metric}'.");
 
     /// <summary>
-    /// The <c>v1-pilot</c> calibration (FR-014), fit from a sample of real active
-    /// developers (n=66, sourced from the public Events firehose then filtered for
-    /// bots/throwaways). Anchored for SPREAD, not a flat median: the "everyone-does-it"
-    /// metrics (contributions, age, languages) sit solidly above the floor for any
-    /// active dev, while the achievement metrics (stars, followers) anchor a high
-    /// percentile so most devs sit low and standouts differentiate the character.
-    /// Still a pilot — ≥150 samples would firm the exact ceilings. Bump the version
-    /// when any ceiling changes; a golden test pins version + ceilings so a silent edit
-    /// fails the build.
+    /// The <c>v2-firehose</c> calibration (FR-014), fit from n=490 real, active
+    /// developers sampled off the public Events firehose (<c>scripts/calibrate</c>) with
+    /// bots/orgs/automation filtered out. Anchored for SPREAD: each unbounded ceiling is
+    /// set so the sample's 95th percentile scores ~19, keeping 95% of devs below 19 so
+    /// standouts still differentiate. Account age and streak are HARD caps rather than
+    /// percentiles - they are physically bounded (GitHub's own age; the 1-year
+    /// contribution window), so their ceilings are real limits, which fixes the
+    /// previously-unreachable top tiers. Bump the version when any ceiling changes; a
+    /// golden test pins version + ceilings so a silent edit fails the build (regenerate
+    /// the fixtures with UPDATE_GOLDEN=1).
     /// </summary>
     public static CalibrationTable Default { get; } = new()
     {
-        CalibrationVersion = "v1-pilot",
+        CalibrationVersion = "v2-firehose",
         Cmax = new Dictionary<Metric, int>
         {
-            [Metric.Contributions]     = 14_000, // median ~780/yr; anchored so p99 (~8k) reaches ~19
-            [Metric.DistinctLanguages] = 49,     // median ~4 distinct primary languages
-            [Metric.AccountAgeDays]    = 39_000, // high: age barely varies among real devs
-            [Metric.LongestStreakDays] = 509,    // median ~12-day streak; a year-plus streak is "eternal" (FR-019)
-            [Metric.StarsTop100]       = 440,    // median ~2 stars; a notable body of work anchors ~17
-            [Metric.Engagement]        = 2_900,  // achievement-shaped; the p90 dev anchors ~17
-            [Metric.Followers]         = 180,    // median dev ~6 followers; ~70 anchors ~17
+            [Metric.Contributions]     = 9_700, // sample p95 ~5.6k; a very active dev anchors ~19
+            [Metric.DistinctLanguages] = 12,    // sample p95 ~10 (max observed 19); 12 distinct langs is exceptional
+            [Metric.AccountAgeDays]    = 6_700, // HARD cap: GitHub's own age (~18 yrs); oldest sampled acct ~6.7k days
+            [Metric.LongestStreakDays] = 365,   // HARD cap: the 1-year contribution window; a full year is "eternal" (FR-019)
+            [Metric.StarsTop100]       = 350,   // sample p95 ~247; a notable body of work anchors ~19
+            [Metric.Engagement]        = 1_100, // sample p95 ~720 PRs/reviews/issues
+            [Metric.Followers]         = 138,   // sample p95 ~103 followers
         },
     };
 }

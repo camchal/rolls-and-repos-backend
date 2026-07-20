@@ -4,7 +4,7 @@ using Infrastructure.GitHub;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// BE-6 — response → <see cref="Domain.ProfileSnapshot"/> mapping (DR-002/003/004,
+/// BE-6 - response → <see cref="Domain.ProfileSnapshot"/> mapping (DR-002/003/004,
 /// ADR-0006, FR-005). Verifies the pre-computed time-derived quantities (age,
 /// streak), the top-100 star sum, distinct-language count, engagement split, and the
 /// account-type / not-found / errors outcomes. Time enters only as an explicit
@@ -26,6 +26,7 @@ public sealed class GitHubResponseMapperTests
             Login: "octocat",
             DatabaseId: 583231,
             AvatarUrl: "https://avatars/octocat.png",
+            Bio: "Building the internet, one commit at a time.",
             CreatedAt: Now.AddDays(-500),
             Followers: new GraphQlFollowers(120),
             ContributionsCollection: new GraphQlContributions(
@@ -50,6 +51,7 @@ public sealed class GitHubResponseMapperTests
         Assert.Equal(GitHubAccountType.User, found.Profile.AccountType);
         Assert.Equal("octocat", found.Profile.Login);
         Assert.Equal("https://avatars/octocat.png", found.Profile.AvatarUrl);
+        Assert.Equal("Building the internet, one commit at a time.", found.Profile.Bio);
 
         var snapshot = found.Profile.Snapshot;
         Assert.Equal(583231, snapshot.AccountId);

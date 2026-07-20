@@ -1,7 +1,7 @@
 {
   "name": "typical-mid-range",
-  "description": "A median active developer (v1-pilot): solid on everyday stats (contributions, age), low on achievement stats (stars, followers) \u2014 the typical real dev. FR-010/013.",
-  "calibrationVersion": "v1-pilot",
+  "description": "A median active developer (v2-firehose): solid on everyday stats (contributions, age), low on achievement stats (stars, followers) - the typical real dev. FR-010/013.",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 51,
@@ -16,7 +16,7 @@
   },
   "expected": {
     "class": "Fighter",
-    "level": 14,
+    "level": 16,
     "overallRank": 3,
     "abilities": {
       "Str": {
@@ -24,20 +24,20 @@
         "tierIndex": 3
       },
       "Dex": {
-        "value": 9,
-        "tierIndex": 1
+        "value": 12,
+        "tierIndex": 2
       },
       "Con": {
-        "value": 13,
-        "tierIndex": 2
+        "value": 14,
+        "tierIndex": 3
       },
       "Int": {
         "value": 3,
         "tierIndex": 0
       },
       "Wis": {
-        "value": 10,
-        "tierIndex": 1
+        "value": 11,
+        "tierIndex": 2
       },
       "Cha": {
         "value": 7,

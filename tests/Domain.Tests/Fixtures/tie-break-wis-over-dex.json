@@ -1,47 +1,47 @@
 {
   "name": "tie-break-wis-over-dex",
-  "description": "WIS and DEX tie at the top (both 14); the fixed tie-break order INT>WIS>DEX>CHA>CON>STR (FR-021) resolves it to WIS \u2192 Cleric.",
-  "calibrationVersion": "v1-pilot",
+  "description": "WIS and DEX tie at the top (both 17); the fixed tie-break order INT\u003EWIS\u003EDEX\u003ECHA\u003ECON\u003ESTR (FR-021) resolves it to WIS \u2192 Cleric.",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 7,
-    "contributionsLastYear": 100,
-    "distinctLanguages": 12,
-    "accountAgeDays": 500,
-    "longestStreakDays": 5,
-    "starsTop100": 0,
-    "pullRequests": 90,
-    "reviewsAndIssues": 83,
-    "followers": 1
+    "contributionsLastYear": 800,
+    "distinctLanguages": 7,
+    "accountAgeDays": 1000,
+    "longestStreakDays": 20,
+    "starsTop100": 15,
+    "pullRequests": 160,
+    "reviewsAndIssues": 160,
+    "followers": 25
   },
   "expected": {
     "class": "Cleric",
-    "level": 11,
-    "overallRank": 3,
+    "level": 15,
+    "overallRank": 4,
     "abilities": {
       "Str": {
+        "value": 15,
+        "tierIndex": 3
+      },
+      "Dex": {
+        "value": 17,
+        "tierIndex": 4
+      },
+      "Con": {
+        "value": 14,
+        "tierIndex": 3
+      },
+      "Int": {
         "value": 11,
         "tierIndex": 2
       },
-      "Dex": {
-        "value": 14,
-        "tierIndex": 3
-      },
-      "Con": {
-        "value": 10,
-        "tierIndex": 1
-      },
-      "Int": {
-        "value": 3,
-        "tierIndex": 0
-      },
       "Wis": {
-        "value": 14,
-        "tierIndex": 3
+        "value": 17,
+        "tierIndex": 4
       },
       "Cha": {
-        "value": 5,
-        "tierIndex": 0
+        "value": 14,
+        "tierIndex": 3
       }
     }
   }

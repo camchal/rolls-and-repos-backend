@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Infrastructure.GitHub;
 
 /// <summary>
-/// BE-5 — the GitHub GraphQL response shape. These types are <c>internal</c> and
+/// BE-5 - the GitHub GraphQL response shape. These types are <c>internal</c> and
 /// never leak past the mapper (DR-001/002/004): the outward contract is the pure
 /// <see cref="Domain.ProfileSnapshot"/>. The User and Organization inline fragments
 /// flatten onto <see cref="GraphQlRepositoryOwner"/>, so the User-only fields are
@@ -28,7 +28,10 @@ internal sealed record GraphQlRepositoryOwner(
     [property: JsonPropertyName("createdAt")] DateTimeOffset? CreatedAt,
     [property: JsonPropertyName("followers")] GraphQlFollowers? Followers,
     [property: JsonPropertyName("contributionsCollection")] GraphQlContributions? ContributionsCollection,
-    [property: JsonPropertyName("repositories")] GraphQlRepositoryConnection? Repositories);
+    [property: JsonPropertyName("repositories")] GraphQlRepositoryConnection? Repositories,
+    // Subject-controlled display string (User only; an Organization has no bio). Carried to the
+    // DTO boundary alongside login/avatar for presentation; never enters the pure Domain (ADR-0001).
+    [property: JsonPropertyName("bio")] string? Bio = null);
 
 internal sealed record GraphQlFollowers(
     [property: JsonPropertyName("totalCount")] int TotalCount);
