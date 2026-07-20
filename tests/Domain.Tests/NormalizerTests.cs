@@ -3,7 +3,7 @@ using Domain.Services;
 namespace Domain.Tests;
 
 /// <summary>
-/// DOM-5 / QA-2 — the log normalization and its single rounding rule (FR-013,
+/// DOM-5 / QA-2 - the log normalization and its single rounding rule (FR-013,
 /// FR-013a, FR-013c).
 /// </summary>
 public sealed class NormalizerTests

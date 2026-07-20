@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Caching;
 
 /// <summary>
-/// BE-8 — the <see cref="ICharacterCache"/> adapter over <see cref="IMemoryCache"/>
+/// BE-8 - the <see cref="ICharacterCache"/> adapter over <see cref="IMemoryCache"/>
 /// (NFR-003/008, SEC-005). It owns a bounded in-memory cache: a <c>SizeLimit</c>
 /// with each entry counting as <c>Size = 1</c> caps the entry count (memory-DoS
 /// guard), and every entry carries a 30-minute absolute TTL. Keyed by the already

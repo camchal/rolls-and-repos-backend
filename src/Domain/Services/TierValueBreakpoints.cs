@@ -3,7 +3,7 @@ using Domain.Ranking;
 namespace Domain.Services;
 
 /// <summary>
-/// DOM-11 — the raw metric value at the lower bound of each rank tier: the inverse of
+/// DOM-11 - the raw metric value at the lower bound of each rank tier: the inverse of
 /// <see cref="Normalizer.Score"/> at every tier threshold. Lets the sheet explain a
 /// single-metric ability's 3–20 score as the band of real GitHub numbers behind each
 /// tier (FR-030). Pure and deterministic, and pinned against the real scorer so a
@@ -11,7 +11,7 @@ namespace Domain.Services;
 ///
 /// <para>Only single-metric abilities have a meaningful raw band. CON blends two metrics
 /// (account age + streak, FR-013b) and an unmeasurable ability has no real value at all
-/// (FR-017), so the caller omits both — the frontend shows the scale bar without raw
+/// (FR-017), so the caller omits both - the frontend shows the scale bar without raw
 /// numbers for those.</para>
 /// </summary>
 public static class TierValueBreakpoints

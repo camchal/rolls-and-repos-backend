@@ -1,6 +1,6 @@
 # API contract
 
-`openapi.v1.json` is the **published FE↔BE contract** — the OpenAPI 3.1 document for
+`openapi.v1.json` is the **published FE↔BE contract** - the OpenAPI 3.1 document for
 `GET /api/character/{username}`, generated from the backend code (BE-17). It is the
 single source of truth for the request/response shapes; the frontend generates its
 `types.ts` from this file (FE-2), so neither side hand-writes the types.

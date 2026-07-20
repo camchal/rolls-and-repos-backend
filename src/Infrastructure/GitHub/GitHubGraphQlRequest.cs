@@ -6,12 +6,12 @@ using System.Text.Json.Serialization;
 namespace Infrastructure.GitHub;
 
 /// <summary>
-/// BE-7 / SEC-001 / SEC-014 — builds the single outbound GraphQL request. The
+/// BE-7 / SEC-001 / SEC-014 - builds the single outbound GraphQL request. The
 /// endpoint is a compile-time constant (SSRF designed out) and each query is a
 /// constant embedded document; the login is injected <em>only</em> as the
 /// STJ-escaped <c>$login</c> variable, never interpolated into the query text. The
 /// 12-month window (DR-003) is passed as server-computed <c>$from</c>/<c>$to</c>
-/// variables — also bound, never string-built. The reduced document (DR-005) is the
+/// variables - also bound, never string-built. The reduced document (DR-005) is the
 /// resource-limit fallback: a strict subset selected by a flag, still a constant.
 /// </summary>
 internal static class GitHubGraphQlRequest
@@ -22,7 +22,7 @@ internal static class GitHubGraphQlRequest
     /// <summary>The full constant query document, loaded once from the embedded resource.</summary>
     public static readonly string Document = LoadDocument("ProfileByLogin.graphql");
 
-    /// <summary>The reduced constant query document (DR-005) — drops the engagement totals
+    /// <summary>The reduced constant query document (DR-005) - drops the engagement totals
     /// and the daily calendar that trip GitHub's per-query resource limit on hyper-active
     /// accounts; keeps identity, followers, repos+stars, and the calendar total.</summary>
     public static readonly string ReducedDocument = LoadDocument("ProfileByLoginReduced.graphql");

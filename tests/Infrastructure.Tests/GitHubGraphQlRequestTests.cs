@@ -5,7 +5,7 @@ using Infrastructure.GitHub;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// SEC-T-2 — GraphQL parameterization (SEC-001). A hostile login must appear only as
+/// SEC-T-2 - GraphQL parameterization (SEC-001). A hostile login must appear only as
 /// the JSON-escaped <c>$login</c> variable; the query document is a byte-identical
 /// constant, never rebuilt from input.
 /// </summary>

@@ -4,11 +4,11 @@ using Domain.Services;
 namespace Domain.Tests;
 
 /// <summary>
-/// DOM-7 / DOM-10 — the <em>total</em> ability→class map (FR-020) and the fixed
+/// DOM-7 / DOM-10 - the <em>total</em> ability→class map (FR-020) and the fixed
 /// tie-break precedence <c>INT &gt; WIS &gt; DEX &gt; CHA &gt; CON &gt; STR</c>
 /// (FR-021). The golden fixtures only land on three classes end-to-end, so these
 /// tests prove the map is total (all six classes reachable and distinct) and that
-/// every step of the precedence order is honoured — a swapped mapping or a
+/// every step of the precedence order is honoured - a swapped mapping or a
 /// mis-ordered tie-break would otherwise slip through.
 /// </summary>
 public sealed class ClassAssignerTests

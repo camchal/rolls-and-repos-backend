@@ -8,10 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Api.Tests;
 
 /// <summary>
-/// SEC-T-9 — the opt-out blocklist, wired end-to-end through the real
+/// SEC-T-9 - the opt-out blocklist, wired end-to-end through the real
 /// <c>ConfigBlocklist</c>, is authoritative on the <em>resolved numeric id</em>
 /// (ADR-0012, SEC-025). A blocked id is refused before any sheet is served or
-/// derived — on the cold path <em>and</em> on a warm cache hit — and the refusal is
+/// derived - on the cold path <em>and</em> on a warm cache hit - and the refusal is
 /// the same generic 404 as a nonexistent user, so a rename cannot evade the opt-out
 /// and the endpoint cannot confirm that a specific account opted out.
 /// </summary>

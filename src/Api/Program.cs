@@ -21,7 +21,7 @@ builder.Services.Configure<ForwardedHeadersConfig>(builder.Configuration.GetSect
 // RFC-7807 ProblemDetails for every error path, including the 500 (SEC-007).
 builder.Services.AddProblemDetails();
 
-// BE-17: OpenAPI document generation (mapped only outside Production, below — SEC-026).
+// BE-17: OpenAPI document generation (mapped only outside Production, below - SEC-026).
 // The document is the published FE↔BE contract (Phase 6): stable title/version so the
 // generated client types have a fixed identity.
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
@@ -43,7 +43,7 @@ builder.Services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<Forwar
     // Managed-edge mode (Cloud Run et al.): the container is only reachable through the
     // platform's own front end, whose IPs are dynamic. Leaving Known* empty makes the
     // middleware skip the source-IP check and trust exactly TrustedProxyHops immediate
-    // hops — enough to honour X-Forwarded-Proto (kills the HTTPS-redirect loop behind
+    // hops - enough to honour X-Forwarded-Proto (kills the HTTPS-redirect loop behind
     // edge TLS) and X-Forwarded-For (real client IP for per-IP limiting, SEC-003). A
     // deliberate, bounded relaxation of SEC-004, opt-in per deployment and never on by
     // default (SEC-T-5 still holds when TrustedProxyHops == 0).
@@ -67,7 +67,7 @@ builder.Services.AddOptions<ForwardedHeadersOptions>().Configure<IOptions<Forwar
     {
         // No trusted proxy configured ⇒ never honour X-Forwarded-*. (An *empty*
         // allowlist would otherwise mean "trust every proxy" in this middleware, so a
-        // spoofed X-Forwarded-For could masquerade as the client IP — SEC-004.)
+        // spoofed X-Forwarded-For could masquerade as the client IP - SEC-004.)
         options.ForwardedHeaders = ForwardedHeaders.None;
         return;
     }
@@ -157,7 +157,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .WithName("Health")
     .ExcludeFromDescription();
 
-// App version (lockstep with the frontend) from the assembly — set by the single
+// App version (lockstep with the frontend) from the assembly - set by the single
 // <Version> in Directory.Build.props (CONTRIBUTING.md). Public, unauthenticated.
 var appVersion = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 app.MapGet("/version", () => Results.Ok(new { version = appVersion }))
@@ -173,7 +173,7 @@ app.MapCharacterEndpoints();
 
 app.Run();
 
-// Partition per-IP limiting and logging on the resolved connection IP — never a
+// Partition per-IP limiting and logging on the resolved connection IP - never a
 // client-supplied header (SEC-004).
 static string ClientKey(HttpContext context) =>
     context.Connection.RemoteIpAddress?.ToString() ?? "unknown";

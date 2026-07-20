@@ -1,10 +1,10 @@
 # ADR-0005: Refuse Organization and bot accounts kindly
 
-**Status:** Accepted — 2026-07-15
+**Status:** Accepted - 2026-07-15
 
 ## Context
 A valid GitHub login may be an Organization or bot. Orgs have no
-`contributionsCollection`, no streak, and different follower semantics — the
+`contributionsCollection`, no streak, and different follower semantics - the
 STR/CON/WIS metrics are structurally absent, not zero.
 
 ## Decision

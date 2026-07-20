@@ -7,7 +7,7 @@ using Domain.Entities;
 namespace Domain.Tests;
 
 /// <summary>
-/// QA-5 / DOM-9 — determinism (FR-041, NFR-005) and locale-independence (FR-016).
+/// QA-5 / DOM-9 - determinism (FR-041, NFR-005) and locale-independence (FR-016).
 /// The same snapshot always produces a byte-identical sheet, and derivation is
 /// unaffected by the ambient culture because explanations use the invariant culture.
 /// </summary>

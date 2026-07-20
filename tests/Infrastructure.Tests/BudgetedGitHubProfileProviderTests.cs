@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// BE-14 — the budget decorator reserves a slot before spending any token quota. When
+/// BE-14 - the budget decorator reserves a slot before spending any token quota. When
 /// the budget is spent it returns Unavailable <em>without touching the inner client</em>,
 /// so the handler degrades to cache-or-503 (ADR-0007, FR-040, NFR-010).
 /// </summary>

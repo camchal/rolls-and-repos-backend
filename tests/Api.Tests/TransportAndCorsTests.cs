@@ -3,7 +3,7 @@ using System.Net;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-15 / SEC-T-8 — transport and CORS hardening (NFR-011, SEC-008/009). In
+/// BE-15 / SEC-T-8 - transport and CORS hardening (NFR-011, SEC-008/009). In
 /// production HTTP is redirected to HTTPS and HSTS is emitted; CORS reflects only an
 /// allow-listed origin and never enables credentials.
 /// </summary>

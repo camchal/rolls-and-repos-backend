@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// SEC-T-8 (cache-cap) — the cache honours its absolute TTL: no subject data outlives
+/// SEC-T-8 (cache-cap) - the cache honours its absolute TTL: no subject data outlives
 /// the window (SEC-005, NFR-003). (The entry-count cap is covered by the Size-declared
 /// test in <c>MemoryCharacterCacheTests</c>.)
 /// </summary>

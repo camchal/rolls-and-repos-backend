@@ -1,7 +1,7 @@
 namespace Domain.Services;
 
 /// <summary>
-/// DOM-10 — assigns the single class of the highest ability score (FR-020), with
+/// DOM-10 - assigns the single class of the highest ability score (FR-020), with
 /// ties broken by the fixed priority order <c>INT &gt; WIS &gt; DEX &gt; CHA &gt; CON &gt; STR</c>
 /// (FR-021). The chosen ability is also the one that determines the overall rank
 /// (FR-051), so <see cref="HighestAbility"/> is exposed for reuse.
@@ -28,7 +28,7 @@ public static class ClassAssigner
 
         // Take the max over MEASURABLE abilities only (FR-024). Computing a global max first
         // and then skipping unmeasurable abilities in the tie-walk would leave no candidate
-        // equal to that max if an unmeasurable ability held it — so filter before max.
+        // equal to that max if an unmeasurable ability held it - so filter before max.
         var measurable = scores.Where(a => !a.Unmeasurable).ToList();
         if (measurable.Count == 0)
         {

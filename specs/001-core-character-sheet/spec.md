@@ -6,7 +6,7 @@
 **Governing constitution:** v1.0.0
 
 > This spec defines WHAT the product does and WHY. It contains no technology
-> choices (no frameworks, libraries, or hosting) — those belong in `plan.md`.
+> choices (no frameworks, libraries, or hosting) - those belong in `plan.md`.
 > Open questions are flagged inline with `[NEEDS CLARIFICATION: ...]` and must
 > be resolved before this spec is approved for planning.
 
@@ -19,8 +19,8 @@ A web application that transforms a **public GitHub profile** into a
 product fetches that account's public activity, derives six D&D ability scores,
 assigns a class and a character level, and renders a shareable character sheet.
 
-The novelty and the hard part is the **derivation logic** — turning developer
-behavior into believable fantasy stats — so that logic is specified here in
+The novelty and the hard part is the **derivation logic** - turning developer
+behavior into believable fantasy stats - so that logic is specified here in
 full, before any code.
 
 ## 2. Goals & Non-Goals
@@ -33,7 +33,7 @@ full, before any code.
 - Produce a result that is fun and shareable.
 
 ### Non-Goals (this feature)
-- Full character sheets (race, subclass, spell lists, proficiencies) — see
+- Full character sheets (race, subclass, spell lists, proficiencies) - see
   §9 Future Phases.
 - Comparing or ranking two users against each other.
 - Authenticating the subject or reading any private data.
@@ -56,36 +56,36 @@ character."
 
 > Written as Given/When/Then so each maps directly to a test.
 
-**US-1 — Generate a sheet for an active account**
+**US-1 - Generate a sheet for an active account**
 - **Given** a valid username for an active public account,
 - **When** the user submits it,
 - **Then** the app displays six ability scores (each 3–20), one class, and a
   character level (1–20), plus a one-line explanation per ability score.
 
-**US-2 — Brand-new / low-activity account (fairness)**
+**US-2 - Brand-new / low-activity account (fairness)**
 - **Given** a valid username with little or no public activity,
 - **When** the user submits it,
 - **Then** the app displays a valid Level 1 character with low-but-valid scores
   and **no error or negative messaging** (constitution IV).
 
-**US-3 — Nonexistent username**
+**US-3 - Nonexistent username**
 - **Given** a username that does not exist on GitHub,
 - **When** the user submits it,
 - **Then** the app shows a clear, friendly "no such user" message and no
   character sheet.
 
-**US-4 — Determinism**
+**US-4 - Determinism**
 - **Given** the same profile snapshot,
 - **When** the sheet is generated twice,
 - **Then** the two character sheets are identical (constitution III).
 
-**US-5 — Rate limit / API unavailable**
+**US-5 - Rate limit / API unavailable**
 - **Given** the GitHub API returns a rate-limit or server error,
 - **When** the user submits a username,
 - **Then** the app returns a cached result if available, otherwise a friendly
-  "try again shortly" message — never a crash (constitution constraints).
+  "try again shortly" message - never a crash (constitution constraints).
 
-**US-6 — Explainability**
+**US-6 - Explainability**
 - **Given** a generated character sheet,
 - **When** the user inspects any ability score,
 - **Then** the app shows which GitHub metric(s) drove that score
@@ -119,12 +119,12 @@ non-overlapping and explainable.
 
 | Ability | Fantasy meaning | Primary GitHub metric | Rationale |
 |---------|-----------------|-----------------------|-----------|
-| **STR** — Strength | Raw output / force | Total contributions, last 12 mo. (D-6) | Sheer volume of work shipped |
-| **DEX** — Dexterity | Agility / versatility | Distinct languages used (D-5) | Nimble across many tools |
-| **CON** — Constitution | Endurance / staying power | Account age (D-1) + longest streak (D-7) | Long-haul consistency |
-| **INT** — Intelligence | Knowledge / mastery | Total stars earned (D-4) | Peer recognition of quality |
-| **WIS** — Wisdom | Judgment / collaboration | PRs (D-8) + reviews & issues (D-9) | Thoughtful engagement with others' work |
-| **CHA** — Charisma | Influence / presence | Followers (D-3) | Social pull in the community |
+| **STR** - Strength | Raw output / force | Total contributions, last 12 mo. (D-6) | Sheer volume of work shipped |
+| **DEX** - Dexterity | Agility / versatility | Distinct languages used (D-5) | Nimble across many tools |
+| **CON** - Constitution | Endurance / staying power | Account age (D-1) + longest streak (D-7) | Long-haul consistency |
+| **INT** - Intelligence | Knowledge / mastery | Total stars earned (D-4) | Peer recognition of quality |
+| **WIS** - Wisdom | Judgment / collaboration | PRs (D-8) + reviews & issues (D-9) | Thoughtful engagement with others' work |
+| **CHA** - Charisma | Influence / presence | Followers (D-3) | Social pull in the community |
 
 - **FR-001** The system SHALL compute exactly six ability scores: STR, DEX, CON,
   INT, WIS, CHA.
@@ -147,7 +147,7 @@ f(v)     = log10(1 + v) / log10(1 + Cmax)
 score(v) = clamp( round( 3 + 17 * f(v) ), 3, 20 )
 ```
 
-- `v = 0` → score `3` (a valid, humble floor — never an error, per constitution
+- `v = 0` → score `3` (a valid, humble floor - never an error, per constitution
   IV).
 - `v = Cmax` → score `20`.
 - Where an ability blends two metrics (CON), each metric is normalized
@@ -169,7 +169,7 @@ classes, one per ability.
 | DEX | **Rogue** | Polyglot generalist, quick and adaptable |
 | CON | **Barbarian** | Unbreakable long-haul contributor |
 | INT | **Wizard** | Scholar whose work is widely studied (starred) |
-| WIS | **Cleric** | Community mentor — reviews, triage, guidance |
+| WIS | **Cleric** | Community mentor - reviews, triage, guidance |
 | CHA | **Bard** | Beloved, widely-followed presence |
 
 - **FR-006** The system SHALL assign exactly one class per character.
@@ -189,7 +189,7 @@ classes, one per ability.
   normalization as ability scores (floor of 1, not 3).
   `[NEEDS CLARIFICATION: confirm the two inputs and their relative weight.]`
 - **FR-011** A brand-new or inactive account SHALL yield **Level 1** (never 0,
-  never an error) — the fair floor from constitution IV.
+  never an error) - the fair floor from constitution IV.
 
 ## 9. Future Phases (explicitly out of scope for Core)
 
@@ -203,19 +203,19 @@ Documented here to keep the Core scope boundary crisp. Not requirements yet.
 - **Alignment** from behavioral signals (e.g. issues opened vs. closed).
 - Additional classes beyond the core six (Paladin, Ranger, Druid, Monk,
   Sorcerer, Warlock).
-- **Procedural character portrait** — a unique image per result, generated
+- **Procedural character portrait** - a unique image per result, generated
   deterministically from the account id (the Look layer, ADR-0011). An early
   prototype exists (`pixel-dnd`, a JS sprite generator). Open decision when built:
-  browser-side (canvas, frontend) vs server-side (PNG, backend) — leaning
+  browser-side (canvas, frontend) vs server-side (PNG, backend) - leaning
   browser-side. Must remain deterministic (same profile → same portrait).
 
 ## 10. Key Entities
 
-- **Profile Snapshot** — the immutable set of source-data fields (§5) captured
+- **Profile Snapshot** - the immutable set of source-data fields (§5) captured
   at one point in time. Determinism (US-4) is defined relative to a snapshot.
-- **Ability Score** — one of six named integers, 3–20, each with a derivation
+- **Ability Score** - one of six named integers, 3–20, each with a derivation
   explanation.
-- **Character Sheet** — the aggregate: six ability scores + class + level +
+- **Character Sheet** - the aggregate: six ability scores + class + level +
   per-score explanations + the subject's display name/avatar.
 
 ## 11. Review & Acceptance Checklist

@@ -4,9 +4,9 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// BE-14 / SEC-T-4 — the global outbound-GitHub-budget guard (ADR-0007, SEC-003).
+/// BE-14 / SEC-T-4 - the global outbound-GitHub-budget guard (ADR-0007, SEC-003).
 /// It caps the scarce shared token quota directly, so the ceiling holds no matter
-/// who calls (there is no per-IP dimension — IP rotation cannot beat it), the count
+/// who calls (there is no per-IP dimension - IP rotation cannot beat it), the count
 /// rolls over each window, and it is atomic: under contention exactly <c>Limit</c>
 /// callers win and the rest are refused (no oversell).
 /// </summary>
@@ -69,7 +69,7 @@ public sealed class GitHubBudgetTests
                 return ValueTask.CompletedTask;
             });
 
-        // Exactly the ceiling is granted — never more (no oversell), never fewer.
+        // Exactly the ceiling is granted - never more (no oversell), never fewer.
         Assert.Equal(limit, granted);
     }
 }

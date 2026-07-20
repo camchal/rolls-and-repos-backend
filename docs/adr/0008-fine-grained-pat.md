@@ -1,6 +1,6 @@
 # ADR-0008: Fine-grained, public-read PAT as the service token
 
-**Status:** Accepted — 2026-07-15
+**Status:** Accepted - 2026-07-15
 
 ## Context
 The service needs one GitHub credential to authenticate to the GraphQL API

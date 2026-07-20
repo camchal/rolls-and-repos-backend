@@ -5,7 +5,7 @@ namespace Api.Tests;
 
 /// <summary>
 /// Captures every log record the framework actually emits (after the configured level
-/// filters) so tests can assert what does — and does not — reach the logs (SEC-T-1).
+/// filters) so tests can assert what does - and does not - reach the logs (SEC-T-1).
 /// </summary>
 internal sealed class CapturingLoggerProvider : ILoggerProvider
 {

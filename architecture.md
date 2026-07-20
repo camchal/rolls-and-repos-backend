@@ -1,4 +1,4 @@
-# Architecture — Rolls & Repos
+# Architecture - Rolls & Repos
 
 **Status:** Draft · **Constitution:** v1.0.0
 
@@ -11,7 +11,7 @@ answers it (see §9).
 
 ## 1. Style: Clean Architecture (Ports & Adapters)
 
-**The one rule — the Dependency Rule:** source-code dependencies point **only
+**The one rule - the Dependency Rule:** source-code dependencies point **only
 inward**. Inner layers must not know outer layers exist.
 
 ```
@@ -55,8 +55,8 @@ Consequences we rely on:
 - **Rule:** depends on abstractions, never on concrete infrastructure.
 
 ### Infrastructure (adapters)
-- **Contains:** concrete implementations of the ports —
-  `GitHubGraphQlClient`, `MemoryCharacterCache`, `ConfigBlocklist` — plus
+- **Contains:** concrete implementations of the ports -
+  `GitHubGraphQlClient`, `MemoryCharacterCache`, `ConfigBlocklist` - plus
   GitHub-shaped response models and the GraphQL query text.
 - **May depend on:** Application (to implement its interfaces) and Domain.
 - **Rule:** GitHub's data shapes never leave this layer; map to `ProfileSnapshot`
@@ -65,8 +65,8 @@ Consequences we rely on:
 ### Api (presentation + composition root)
 - **Contains:** `Program.cs` (DI wiring, config, CORS, OpenAPI), the minimal-API
   endpoint, and domain→DTO response mapping.
-- **May depend on:** all layers — but **only** to wire concrete types to ports.
-- **Rule:** endpoints are thin — validate input, call the handler, map the
+- **May depend on:** all layers - but **only** to wire concrete types to ports.
+- **Rule:** endpoints are thin - validate input, call the handler, map the
   result. No business logic.
 
 ---
@@ -79,7 +79,7 @@ Consequences we rely on:
 | `ICharacterCache` | `MemoryCharacterCache` | get/set by login with TTL |
 | `IBlocklist` | `ConfigBlocklist` | is this numeric id opted out? (ADR-0012) |
 
-To test the use case, substitute in-memory fakes for all three — no network, no
+To test the use case, substitute in-memory fakes for all three - no network, no
 timers, fully deterministic.
 
 ---
@@ -138,7 +138,7 @@ The browser renders the backend's `CharacterSheetDto`; it holds **no derivation
 logic** (single source of truth stays in Domain). Layered too:
 
 ```
-api/         data access — typed client, generated contract types, query hooks
+api/         data access - typed client, generated contract types, query hooks
 features/    feature-scoped UI (character, lookup)
 components/  shared presentational, logic-free
 pages/       route composition
@@ -177,12 +177,12 @@ tests/
   Domain.Tests/          # rules + monotonicity property test
   Application.Tests/     # lifecycle branches (cached/blocked/not-found/error)
   Api.Tests/             # result → HTTP status mapping
-  Architecture.Tests/    # NetArchTest — dependency rule (ADR-0009)
+  Architecture.Tests/    # NetArchTest - dependency rule (ADR-0009)
 ```
 
 ---
 
-## 9. "Which layer does this go in?" — decision guide
+## 9. "Which layer does this go in?" - decision guide
 
 | If the code… | It goes in… |
 |---|---|

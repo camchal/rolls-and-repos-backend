@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Generates a throwaway local CA and an api.github.com server cert so the app
-# trusts the mock over TLS. Idempotent. Nothing here is a real secret — the CA
+# trusts the mock over TLS. Idempotent. Nothing here is a real secret - the CA
 # is only trusted inside the load-test Docker network. Keys are gitignored.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 if [[ -f ca.pem && -f server.crt && -f server.key ]]; then
-  echo "certs already present — skipping (run 'npm run clean' to regenerate)."
+  echo "certs already present - skipping (run 'npm run clean' to regenerate)."
   exit 0
 fi
 

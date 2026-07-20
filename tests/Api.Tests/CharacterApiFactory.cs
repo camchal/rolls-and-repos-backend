@@ -11,7 +11,7 @@ namespace Api.Tests;
 
 /// <summary>
 /// Hosts the <em>real</em> composition root (<c>Program</c>) in-memory and swaps only
-/// the GitHub port for a controllable fake — the blocklist, cache, handler, options
+/// the GitHub port for a controllable fake - the blocklist, cache, handler, options
 /// binding, ProblemDetails and status mapping are all the production wiring. A test
 /// token is supplied so the fail-fast PAT check (SEC-002) is satisfied, and any
 /// blocked ids are injected through configuration so the real <c>ConfigBlocklist</c>
@@ -48,7 +48,7 @@ internal sealed class CharacterApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
-            // Added last, so it overrides any machine user-secret/env var — the token
+            // Added last, so it overrides any machine user-secret/env var - the token
             // seen by the app is exactly what the test declares (deterministic SEC-002).
             var settings = new Dictionary<string, string?>
             {

@@ -1,4 +1,4 @@
-# Project Constitution — "Rolls & Repos"
+# Project Constitution - "Rolls & Repos"
 
 > A GitHub profile → D&D character sheet generator.
 > This constitution defines the non-negotiable principles that govern every
@@ -18,7 +18,7 @@
 No implementation begins without an approved spec. Every functional
 requirement carries a stable ID (e.g. `FR-012`). Every unit of code and every
 test traces back to at least one requirement ID. If code exists that no
-requirement justifies, either the code is wrong or the spec is incomplete —
+requirement justifies, either the code is wrong or the spec is incomplete -
 resolve it, don't ignore it.
 
 ### II. Public Data Only & Privacy-Respecting
@@ -39,7 +39,7 @@ Given identical input data, output is byte-for-byte identical. This makes the
 mapping testable and the results explainable.
 
 ### IV. Fair & Kind by Design
-Every valid profile yields a valid, dignified character — including brand-new
+Every valid profile yields a valid, dignified character - including brand-new
 accounts, accounts with zero stars, and accounts with little activity. Low
 metrics produce a *low-level* character (a legitimate Level 1 adventurer), never
 an error, an insult, or a "you are bad at coding" message. The product
@@ -73,11 +73,11 @@ are caught and reviewed deliberately.
 
 ## Development Workflow (Spec Kit flow)
 
-1. **Constitution** (this doc) — principles. Rarely changes.
-2. **`spec.md`** — WHAT and WHY. No tech. Numbered requirements + acceptance.
-3. **`plan.md`** — HOW. Architecture, stack, data flow. Must cite the spec.
-4. **`tasks.md`** — ordered, testable work items derived from the plan.
-5. **Implementation** — code that satisfies tasks; tests trace to requirements.
+1. **Constitution** (this doc) - principles. Rarely changes.
+2. **`spec.md`** - WHAT and WHY. No tech. Numbered requirements + acceptance.
+3. **`plan.md`** - HOW. Architecture, stack, data flow. Must cite the spec.
+4. **`tasks.md`** - ordered, testable work items derived from the plan.
+5. **Implementation** - code that satisfies tasks; tests trace to requirements.
 
 Each phase is reviewed against this constitution before the next begins. A
 phase that violates a principle is blocked until the conflict is resolved or the
@@ -92,4 +92,4 @@ constitution is formally amended.
   "It's easier this way" is not a sufficient reason to violate a principle.
 
 ### Change Log
-- **1.0.0** (2026-07-15) — Initial ratification.
+- **1.0.0** (2026-07-15) - Initial ratification.

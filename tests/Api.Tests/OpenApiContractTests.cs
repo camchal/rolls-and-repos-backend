@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 namespace Api.Tests;
 
 /// <summary>
-/// CONTRACT (Phase 6) — the published OpenAPI document is the FE↔BE contract. This
+/// CONTRACT (Phase 6) - the published OpenAPI document is the FE↔BE contract. This
 /// pins it to a committed artifact (<c>contract/openapi.v1.json</c>) so the frontend
 /// can generate its <c>types.ts</c> from a stable file, and fails if the code and the
 /// committed contract drift apart. Set <c>UPDATE_CONTRACT=1</c> to refresh the file
@@ -53,7 +53,7 @@ public sealed class OpenApiContractTests
 
     // Re-serialize with stable, indented, human-readable formatting so comparison
     // ignores insignificant whitespace and the committed file stays diff-friendly. The
-    // request-derived `servers` block is dropped — it is the host the doc was fetched
+    // request-derived `servers` block is dropped - it is the host the doc was fetched
     // from (non-deterministic) and is not part of the type contract; the frontend sets
     // its own base URL.
     private static string Canonicalize(string json)

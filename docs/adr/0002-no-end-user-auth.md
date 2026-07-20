@@ -1,6 +1,6 @@
 # ADR-0002: No end-user authentication (anonymous app)
 
-**Status:** Accepted — 2026-07-15
+**Status:** Accepted - 2026-07-15
 
 ## Context
 Confusion arose over "who logs in." The app renders *public* GitHub data about a

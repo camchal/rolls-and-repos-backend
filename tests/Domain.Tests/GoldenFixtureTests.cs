@@ -6,7 +6,7 @@ using Domain.Entities;
 namespace Domain.Tests;
 
 /// <summary>
-/// QA-1 / QA-2 / QA-3 — the golden-fixture harness. Every fixture's numeric-only
+/// QA-1 / QA-2 / QA-3 - the golden-fixture harness. Every fixture's numeric-only
 /// snapshot is run through <see cref="CharacterGenerator"/> and asserted against
 /// its expected scores, tiers, class, level, overall rank, and version stamps.
 /// </summary>
@@ -29,7 +29,7 @@ public sealed class GoldenFixtureTests
         Assert.Equal(fixture.Expected.Level, sheet.Level);
         Assert.Equal(fixture.Expected.OverallRank, sheet.OverallRank);
 
-        // Version stamps must match the fixture's tags — a silent table/version drift fails here.
+        // Version stamps must match the fixture's tags - a silent table/version drift fails here.
         Assert.Equal(fixture.CalibrationVersion, sheet.CalibrationVersion);
         Assert.Equal(fixture.RankVersion, sheet.RankVersion);
 
@@ -47,7 +47,7 @@ public sealed class GoldenFixtureTests
             Assert.Equal(expected.Unmeasurable, ability.Unmeasurable); // FR-017
             Assert.Equal(expected.Partial, ability.Partial); // FR-018
             Assert.Equal(expected.Eternal, ability.Eternal); // FR-019
-            Assert.InRange(ability.Value, 3, 20); // FR-011 — the sentinel keeps even unmeasurable in range
+            Assert.InRange(ability.Value, 3, 20); // FR-011 - the sentinel keeps even unmeasurable in range
             Assert.False(string.IsNullOrWhiteSpace(ability.Explanation)); // FR-030 (honest even when unmeasurable)
         }
     }
@@ -57,7 +57,7 @@ public sealed class GoldenFixtureTests
     public void Zero_activity_account_is_a_dignified_level_one_never_an_error()
     {
         // FR-003 / FR-013c / FR-023 / FR-054: an empty account is a valid, humble
-        // adventurer — every score at the floor, Level 1, and the lowest tier (0),
+        // adventurer - every score at the floor, Level 1, and the lowest tier (0),
         // which the backend labels with no shaming text (it emits only the index).
         var sheet = CharacterGenerator.Generate(new ProfileSnapshot { AccountId = 42 });
 
@@ -78,10 +78,10 @@ public sealed class GoldenFixtureTests
     public void Fixture_snapshot_is_anonymized_numeric_only(string fileName)
     {
         // PII-guard: a golden snapshot must contain only the numeric account id and
-        // numeric metrics — no logins, names, avatars, emails, or any string that
+        // numeric metrics - no logins, names, avatars, emails, or any string that
         // could carry personal data (NFR-006, Constitution II). Booleans are permitted:
         // the only one is the `engagementUnmeasurable` measurability flag (FR-017/018),
-        // which carries no PII. A string or object here still fails — which is exactly
+        // which carries no PII. A string or object here still fails - which is exactly
         // why the "unmeasurable" state is a flag, not a value-object.
         string[] forbiddenKeys =
             ["login", "name", "avatar", "avatarurl", "email", "url", "bio", "company", "location"];

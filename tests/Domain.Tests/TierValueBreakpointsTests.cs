@@ -5,7 +5,7 @@ using Domain.Services;
 namespace Domain.Tests;
 
 /// <summary>
-/// FR-030 — the raw tier bands that explain a single-metric score. Each threshold must be
+/// FR-030 - the raw tier bands that explain a single-metric score. Each threshold must be
 /// the exact raw value where the score curve first reaches that tier, so a band boundary
 /// shown to a user maps to precisely the tier that value earns. CON (a blend) and
 /// unmeasurable abilities carry no band.
