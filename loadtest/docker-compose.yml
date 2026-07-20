@@ -3,7 +3,7 @@ name: rolls-and-repos-loadtest
 # Two containers on one private network. The app is the REAL production image
 # (built from ../Dockerfile); only its upstream is swapped. The `api.github.com`
 # network alias makes the app's hardcoded https://api.github.com/graphql resolve
-# to the mock — the SEC-014 endpoint constant is never touched. TLS trust is
+# to the mock - the SEC-014 endpoint constant is never touched. TLS trust is
 # handled by mounting the throwaway local CA (SSL_CERT_FILE), so NO real GitHub
 # traffic is ever possible from inside this network.
 
@@ -19,7 +19,7 @@ services:
         aliases:
           - api.github.com     # the app's DNS for GitHub now points here
     ports:
-      - "9099:9099"            # admin stats/reset — read by run.mjs on the host
+      - "9099:9099"            # admin stats/reset - read by run.mjs on the host
 
   api:
     build:
@@ -28,7 +28,7 @@ services:
     depends_on:
       - mock-github
     environment:
-      # --- required by the app (fail-fast); a fake token — it never leaves the net ---
+      # --- required by the app (fail-fast); a fake token - it never leaves the net ---
       GitHub__Token: "loadtest-dummy-token-not-a-real-secret"
       GitHub__UserAgent: "rolls-and-repos-loadtest"
 

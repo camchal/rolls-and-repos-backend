@@ -69,6 +69,38 @@
   },
   "components": {
     "schemas": {
+      "AbilityComponentDto": {
+        "required": [
+          "metric",
+          "value",
+          "tierValueThresholds"
+        ],
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "tierValueThresholds": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        }
+      },
       "AbilityScoreDto": {
         "required": [
           "ability",
@@ -128,6 +160,15 @@
                 "string"
               ],
               "format": "int32"
+            }
+          },
+          "components": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AbilityComponentDto"
             }
           }
         }
@@ -190,6 +231,12 @@
           },
           "rankVersion": {
             "type": "string"
+          },
+          "bio": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

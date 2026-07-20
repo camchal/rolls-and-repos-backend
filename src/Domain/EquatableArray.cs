@@ -4,7 +4,7 @@ namespace Domain;
 
 /// <summary>
 /// A small immutable sequence with structural (value) equality, so a record that carries
-/// it stays value-equal — preserving the determinism guarantee that identical inputs
+/// it stays value-equal - preserving the determinism guarantee that identical inputs
 /// yield an equal sheet (FR-041). Built-in arrays and <see cref="List{T}"/> compare by
 /// reference, which would silently make two identical sheets unequal.
 /// </summary>

@@ -47,7 +47,7 @@ jobs:
               echo "::error::High/Critical vulnerable NuGet packages found"; exit 1
             fi
           else
-            echo "No .NET project yet — SCA skipped (activates when code lands)."
+            echo "No .NET project yet - SCA skipped (activates when code lands)."
           fi
 
   container:

@@ -5,7 +5,7 @@ using Domain;
 namespace Application.Tests;
 
 /// <summary>
-/// QA-7 — the use-case lifecycle against fake ports (FR-002/005/040, NFR-004,
+/// QA-7 - the use-case lifecycle against fake ports (FR-002/005/040, NFR-004,
 /// ADR-0004/0005/0012). Each branch of <see cref="GenerateResult"/> is exercised,
 /// plus the ordering guarantees: cache before fetch, and the opt-out blocklist
 /// authoritative on the resolved numeric id on both the warm and the cold path.

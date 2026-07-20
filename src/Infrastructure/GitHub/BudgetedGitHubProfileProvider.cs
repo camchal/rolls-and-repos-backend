@@ -3,7 +3,7 @@ using Application.Ports;
 namespace Infrastructure.GitHub;
 
 /// <summary>
-/// BE-14 — decorates the real <see cref="IGitHubProfileProvider"/> with the global
+/// BE-14 - decorates the real <see cref="IGitHubProfileProvider"/> with the global
 /// budget guard (ADR-0007, SEC-003). It reserves a budget slot <em>before</em>
 /// spending any shared token quota; when the budget is spent it returns
 /// <see cref="ProfileFetchOutcome.Unavailable"/> without touching GitHub, so the

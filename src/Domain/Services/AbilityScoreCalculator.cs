@@ -3,11 +3,11 @@ using Domain.Calibration;
 namespace Domain.Services;
 
 /// <summary>
-/// DOM-8 — computes the six ability scores from a snapshot (FR-010, FR-012).
+/// DOM-8 - computes the six ability scores from a snapshot (FR-010, FR-012).
 ///
 /// Each ability derives from its assigned metric(s) only (FR-012). Five abilities
 /// map a single metric through <see cref="Normalizer.Score"/>. CON blends two
-/// metrics — account age and longest streak — by averaging their continuous
+/// metrics - account age and longest streak - by averaging their continuous
 /// <c>f(v)</c> values and rounding exactly once (FR-013b), never averaging two
 /// already-rounded scores. WIS's metric is the raw sum of PRs, reviews, and issues
 /// (D-8 + D-9), normalized once.
@@ -46,7 +46,7 @@ public static class AbilityScoreCalculator
         }
         else
         {
-            // CON — blend continuous f(age) and f(streak), then round once (FR-013b). A streak that
+            // CON - blend continuous f(age) and f(streak), then round once (FR-013b). A streak that
             // fills the whole window is "eternal" (FR-019): its true length is unmeasurable, so it
             // enters CON at the maximum and CON is flagged. Everyone else's streak is scored by the
             // normal curve, unchanged.

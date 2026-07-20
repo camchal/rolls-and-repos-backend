@@ -1,6 +1,6 @@
 # ADR-0006: Time-free Domain
 
-**Status:** Accepted — 2026-07-15
+**Status:** Accepted - 2026-07-15
 
 ## Context
 Account age (CON, Level) and the "last 12 months" window depend on the current
@@ -15,7 +15,7 @@ receives only integers and never references a clock or `DateTime`.
 ## Consequences
 - The Domain is a pure function of integers → reproducible, fixtures never rot.
 - "Now" is captured once, at fetch time, in Infrastructure.
-- No `IClock` abstraction in the Domain — the point is the Domain doesn't know
+- No `IClock` abstraction in the Domain - the point is the Domain doesn't know
   time exists.
 
 ## Alternatives rejected

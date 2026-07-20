@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// BE-9 — the config-backed opt-out list (NFR-004, SEC-025, ADR-0003). Matching is
+/// BE-9 - the config-backed opt-out list (NFR-004, SEC-025, ADR-0003). Matching is
 /// by numeric id only; an empty config blocks nobody.
 /// </summary>
 public sealed class ConfigBlocklistTests

@@ -4,7 +4,7 @@ using NetArchTest.Rules;
 namespace Architecture.Tests;
 
 /// <summary>
-/// QA-9 — the Dependency Rule made executable (ADR-0001, ADR-0009, NFR-013).
+/// QA-9 - the Dependency Rule made executable (ADR-0001, ADR-0009, NFR-013).
 ///
 /// Clean Architecture's one rule: source-code dependencies point only inward.
 ///     Domain  ◂──  Application  ◂──  Infrastructure  ◂──  Api
@@ -12,7 +12,7 @@ namespace Architecture.Tests;
 /// moment a stray <c>using</c> points the wrong way.
 ///
 /// Dependencies are matched by namespace, so asserting "must not depend on Api"
-/// needs only the inner assembly under test — the ASP.NET Api assembly is never
+/// needs only the inner assembly under test - the ASP.NET Api assembly is never
 /// loaded here, which keeps this a plain, framework-free test project.
 /// </summary>
 public sealed class DependencyRuleTests

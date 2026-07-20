@@ -3,7 +3,7 @@ using System.Net;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-14 / SEC-T-4 / SEC-T-5 — the per-IP limiter (ADR-0007, SEC-003) rejects a
+/// BE-14 / SEC-T-4 / SEC-T-5 - the per-IP limiter (ADR-0007, SEC-003) rejects a
 /// single source with 429 past its window, and a spoofed <c>X-Forwarded-For</c>
 /// cannot mint fresh per-IP buckets because no proxy is trusted (SEC-004): rotating
 /// the header does not evade the limit. (The global outbound-budget ceiling that
@@ -45,7 +45,7 @@ public sealed class RateLimitTests
         using var client = factory.CreateClient();
 
         // Each request claims a different client IP via X-Forwarded-For. With no trusted
-        // proxy, the header is ignored and they all share the real connection's bucket —
+        // proxy, the header is ignored and they all share the real connection's bucket -
         // so the third is still limited. (Were the header honoured, each would get its
         // own bucket and none would be limited.)
         var first = await SendWithForwardedFor(client, "203.0.113.1");

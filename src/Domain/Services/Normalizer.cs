@@ -1,7 +1,7 @@
 namespace Domain.Services;
 
 /// <summary>
-/// DOM-5 — the single logarithmic normalization used by every derivation (FR-013).
+/// DOM-5 - the single logarithmic normalization used by every derivation (FR-013).
 ///
 /// <para>
 /// <c>f(v)   = log10(1 + v) / log10(1 + Cmax)</c>, clamped to [0, 1] so a value at
@@ -13,7 +13,7 @@ namespace Domain.Services;
 /// Rounding is stated <b>once, here</b>, and is <see cref="MidpointRounding.AwayFromZero"/>
 /// (FR-013a). Scores span 3–20; Level spans 1–20 (a lower floor, FR-022). Callers
 /// that blend two metrics (CON, Level) blend the continuous <c>f</c> values first
-/// and round exactly once via <see cref="ScoreFromFraction"/> / <see cref="LevelFromFraction"/> —
+/// and round exactly once via <see cref="ScoreFromFraction"/> / <see cref="LevelFromFraction"/> -
 /// they never average already-rounded results (FR-013b).
 /// </para>
 /// </summary>

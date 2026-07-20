@@ -5,7 +5,7 @@ using Domain.Entities;
 namespace Domain.Tests;
 
 /// <summary>
-/// QA-4 — the monotonicity property (FR-013d, FR-053, NFR-006): more of a driving
+/// QA-4 - the monotonicity property (FR-013d, FR-053, NFR-006): more of a driving
 /// metric never lowers that ability's score or tier, and more experience never
 /// lowers the level. Verified by sweeping each metric across its range while
 /// holding the others fixed.

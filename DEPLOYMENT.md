@@ -1,6 +1,6 @@
-# Deployment & Go-Live Runbook — Rolls & Repos (backend)
+# Deployment & Go-Live Runbook - Rolls & Repos (backend)
 
-> **PREPARED — do NOT execute until ready to go live.**
+> **PREPARED - do NOT execute until ready to go live.**
 > This is the pre-go-live runbook. Nothing here has been run in production. Work
 > through the checklist top to bottom; the security-load-bearing settings are
 > called out inline and cross-referenced to [`security.md`](security.md) §11.
@@ -53,25 +53,25 @@ gcloud run deploy rolls-and-repos-api \
 
 Notes on the flags:
 
-- `--set-secrets "GitHub__Token=github-pat:latest"` — the app binds this to
+- `--set-secrets "GitHub__Token=github-pat:latest"` - the app binds this to
   `GitHubOptions` and **fails fast at startup if it is missing or blank**
   (`src/Infrastructure/DependencyInjection.cs`, `ValidateOnStart`). It is never
   read from `appsettings` and never logged (SEC-002).
-- `--set-env-vars "Cors__AllowedOrigins__0=..."` — the CORS allowlist is
+- `--set-env-vars "Cors__AllowedOrigins__0=..."` - the CORS allowlist is
   **empty by default** (`src/Api/Configuration/CorsOptions.cs`); the API admits
   no browser origin until this points at the frontend origin (SEC-009).
-- `ForwardedHeaders__TrustedProxyHops=1` — **1** for direct Cloud Run; use **2**
+- `ForwardedHeaders__TrustedProxyHops=1` - **1** for direct Cloud Run; use **2**
   if Cloudflare also proxies the API. See the warning below (SEC-004).
-- `--max-instances=1` — **security-load-bearing.** See below (SEC-003).
+- `--max-instances=1` - **security-load-bearing.** See below (SEC-003).
 
 ## Security-load-bearing settings (read before deploying)
 
-### ForwardedHeaders — `TrustedProxyHops` (SEC-004)
+### ForwardedHeaders - `TrustedProxyHops` (SEC-004)
 This decides how the real client IP is resolved behind the edge. Set it to the
 **exact** number of trusted proxy hops:
 
-- **1** — direct Cloud Run (the platform front end is the only hop).
-- **2** — Cloudflare *also* proxies the API (edge → Cloudflare → Cloud Run).
+- **1** - direct Cloud Run (the platform front end is the only hop).
+- **2** - Cloudflare *also* proxies the API (edge → Cloudflare → Cloud Run).
 
 Getting it wrong is a real vulnerability, not a nuisance:
 
@@ -81,11 +81,11 @@ Getting it wrong is a real vulnerability, not a nuisance:
 - **Too high** → the middleware trusts a **spoofable** `X-Forwarded-For`, so an
   attacker can mint fresh per-IP buckets at will.
 
-Left unset (`0`), `X-Forwarded-*` is ignored entirely — safe, but HTTPS redirect
+Left unset (`0`), `X-Forwarded-*` is ignored entirely - safe, but HTTPS redirect
 + HSTS behind edge TLS need `X-Forwarded-Proto`, honoured only when hops > 0.
 Source: `src/Api/Configuration/ForwardedHeadersConfig.cs`, `src/Api/Program.cs`.
 
-### `--max-instances=1` — per-instance limit multiplication (SEC-003)
+### `--max-instances=1` - per-instance limit multiplication (SEC-003)
 The per-IP rate limiter and the outbound GitHub budget guard
 (`src/Infrastructure/GitHub/GitHubBudget.cs`) are **per-process, in-memory**.
 Effective ceilings **multiply by the running instance count**, so N instances
@@ -99,7 +99,7 @@ modelled instance count.
 ### CORS (SEC-009) and transport (SEC-008)
 CORS admits nothing until `Cors__AllowedOrigins__0` is the frontend origin.
 Production (the default environment) enables HSTS + HTTPS redirect, which relies
-on `X-Forwarded-Proto` from the edge — so it only works once
+on `X-Forwarded-Proto` from the edge - so it only works once
 `TrustedProxyHops > 0`.
 
 ## Go-live checklist (manual actions)
@@ -118,22 +118,22 @@ Tick each in order. Steps marked **[SEC]** change the security posture.
       put it in `appsettings`.
 - [ ] **4. [SEC] Deploy with `--set-secrets "GitHub__Token=github-pat:latest"`**
       so Cloud Run injects the PAT at start. Confirm the container **started**
-      (a missing/blank token fails fast at startup — a crash-loop here means the
+      (a missing/blank token fails fast at startup - a crash-loop here means the
       secret didn't bind).
-- [ ] **5. [SEC] Set the CORS origin** — `Cors__AllowedOrigins__0` = the
+- [ ] **5. [SEC] Set the CORS origin** - `Cors__AllowedOrigins__0` = the
       deployed frontend origin (`https://camchalupa.dev`). Verify a request from
       that origin gets an `Access-Control-Allow-Origin` grant and an unknown
       origin does not (SEC-009).
-- [ ] **6. [SEC] Set `ForwardedHeaders__TrustedProxyHops`** — `1` for direct
+- [ ] **6. [SEC] Set `ForwardedHeaders__TrustedProxyHops`** - `1` for direct
       Cloud Run, `2` if Cloudflare fronts the API too. Verify per-IP 429s
       partition on the *real* client IP, not the edge IP (SEC-004).
 - [ ] **7. [SEC] Pin `--max-instances=1`** (or set
       `GitHubBudget:Limit = 5000 / maxInstances`) so the outbound budget stays
       under GitHub's 5000 pts/hr (SEC-003).
-- [ ] **8. (Optional) Custom `api.` domain** — map an `api.camchalupa.dev` (or
+- [ ] **8. (Optional) Custom `api.` domain** - map an `api.camchalupa.dev` (or
       similar) hostname to the Cloud Run service via a domain mapping / Cloudflare
       DNS. If Cloudflare proxies it, bump `TrustedProxyHops` to `2` (step 6).
-- [ ] **9. Wire the frontend** — point the frontend's API base URL at the Cloud
+- [ ] **9. Wire the frontend** - point the frontend's API base URL at the Cloud
       Run (or custom `api.`) origin; confirm CSP `connect-src` on the frontend
       allows it.
 - [ ] **10. Set up a log-based alert** on **503 / 429 spikes** (Cloud
@@ -141,11 +141,11 @@ Tick each in order. Steps marked **[SEC]** change the security posture.
       surge of 503s means the budget guard is shedding load (possible abuse or a
       GitHub outage); a surge of 429s means per-IP limiting is firing. Also alert
       on the reduced-query **fallback rate** (the A04 mega-account amplification
-      signal — security.md §9).
-- [ ] **11. Smoke test** — `GET /health` returns `{"status":"ok"}`; `GET /version`
+      signal - security.md §9).
+- [ ] **11. Smoke test** - `GET /health` returns `{"status":"ok"}`; `GET /version`
       returns the deployed version; `GET /api/character/<a-real-user>` returns a
       sheet; OpenAPI is **404 in Production** (SEC-026).
-- [ ] **12. Confirm secret hygiene** — the PAT does not appear in Cloud Run logs
+- [ ] **12. Confirm secret hygiene** - the PAT does not appear in Cloud Run logs
       or the response bodies, and CI's secret + SCA gates
       (`.github/workflows/security.yml`) are green on the deployed commit.
 
@@ -154,5 +154,5 @@ Tick each in order. Steps marked **[SEC]** change the security posture.
 - **Rotate the PAT:** add a new Secret Manager version
   (`gcloud secrets versions add github-pat --data-file=-`) and **redeploy**
   (`:latest` picks up the new version). Then disable the old version.
-- **Rollback:** Cloud Run keeps revisions — route 100% traffic back to the prior
+- **Rollback:** Cloud Run keeps revisions - route 100% traffic back to the prior
   healthy revision from the console or `gcloud run services update-traffic`.

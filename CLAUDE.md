@@ -1,4 +1,4 @@
-# CLAUDE.md — Rolls & Repos
+# CLAUDE.md - Rolls & Repos
 
 Project context for Claude Code. Read this first.
 
@@ -27,14 +27,15 @@ until the prior one passes review against the constitution.
 ## Explicitly rejected (do not add)
 MediatR · AutoMapper · OneOf/LanguageExt · Redis · StrawberryShake · API
 versioning · OAuth/user login · GitHub App auth · CAPTCHA/WAF. Rationale in
-`docs/adr/`. The app has **no end-user authentication** — it is anonymous.
+`docs/adr/`. The app has **no end-user authentication** - it is anonymous.
 
 ## Current status
-Constitution ratified (v1.0.0); spec + requirements drafted (only open item:
-empirical `Cmax` calibration); plan + architecture drafted. Stack locked:
-React+TS frontend, .NET 10 Clean Architecture backend, minimal APIs.
-Private repos live + CI security pipeline green. `tasks.md` written (phased,
-traceable build plan). **Next phase: implementation — start at BE-1 / Phase 1.**
+Implementation COMPLETE and green in both repos. Constitution (v1.0.0), spec,
+requirements, plan, architecture, and tasks are all done. The .NET 10 Clean
+Architecture backend and the React+TS frontend are built, tested, containerized
+for Cloud Run, load-tested, and security-hardened (security.md Pass 5). Empirical
+`Cmax` calibration is done (v2-firehose; see `scripts/calibrate/`). Not yet
+deployed - the go-live runbook is `DEPLOYMENT.md`.
 
 ## Rules that govern all work
 - **Spec-first & traceable:** no code without an approved requirement; every test
@@ -46,17 +47,17 @@ traceable build plan). **Next phase: implementation — start at BE-1 / Phase 1.
 - **Fair:** low activity → valid Level 1 character, never an error or insult.
 - **Explainable:** every stat can name the metric that drove it.
 - **Pure functions + golden-fixture tests** for all derivation logic.
-- **Specs contain no technology choices** — those live in `plan.md`.
+- **Specs contain no technology choices** - those live in `plan.md`.
 
 ## Key technical facts
 - Data source: GitHub **GraphQL** API, authenticated (unauth GraphQL is rejected).
-- One query per uncached lookup (rarely two: a hyper-active account that trips GitHub's `RESOURCE_LIMITS_EXCEEDED` gets one budgeted reduced-query fallback — ADR-0013/DR-005); 12-month contribution window (GraphQL hard limit).
+- One query per uncached lookup (rarely two: a hyper-active account that trips GitHub's `RESOURCE_LIMITS_EXCEEDED` gets one budgeted reduced-query fallback - ADR-0013/DR-005); 12-month contribution window (GraphQL hard limit).
 - Rate limits: 5,000 pts/hr primary; secondary ≤100 concurrent / ≤2,000 pts/min;
   honor `Retry-After`. Cache aggressively.
 - INT = stars summed over top-100 starred repos (documented cap).
 
 ## Resuming / executing the build
-- **Source of truth is the docs, not chat history.** Read `tasks.md` (phased, ID-traceable build plan) + this file, then execute phase by phase starting at **BE-1 / Phase 1**.
+- **Source of truth is the docs, not chat history.** The phased build in `tasks.md` is complete; for new work, read `tasks.md` + this file and keep the same spec-first, ID-traceable flow. To deploy, follow `DEPLOYMENT.md`.
 - Cite task IDs in commits/PRs and test traits (e.g. `[Trait("task","DOM-8")]`); a task is done only when its "done when" is verified by the matching `QA-`/`SEC-T-` test.
 - **Env notes:** `gh` CLI is at `C:\Program Files\GitHub CLI\gh.exe` (not on PATH; authed as `camchal`). Git identity is set per-repo (Cameron Chalupa). Bash tool = Git Bash; use `MSYS_NO_PATHCONV=1` for `gh api /repos/...` calls.
 - **Frontend code lives in the separate `rolls-and-repos-frontend` repo** (a sibling dir); all specs/docs stay here in the backend repo.

@@ -3,10 +3,10 @@ using System.Globalization;
 namespace Domain.Services;
 
 /// <summary>
-/// DOM-9 — per-ability explanation text (FR-016, FR-030). Every string is built
+/// DOM-9 - per-ability explanation text (FR-016, FR-030). Every string is built
 /// from a fixed template with <see cref="CultureInfo.InvariantCulture"/>, so number
 /// formatting (grouping separators) is locale-independent and byte-stable across
-/// machines and cultures — never the ambient culture.
+/// machines and cultures - never the ambient culture.
 /// </summary>
 internal static class AbilityExplanation
 {
@@ -33,7 +33,7 @@ internal static class AbilityExplanation
 
         Ability.Int => $"{Number(snapshot.StarsTop100)} stars across the top 100 starred repos.",
 
-        // WIS beyond measure (FR-017): an honest, non-empty explanation (FR-030) — never the
+        // WIS beyond measure (FR-017): an honest, non-empty explanation (FR-030) - never the
         // false "0 pull requests" that would insult a prolific maintainer (Constitution IV).
         Ability.Wis => snapshot.EngagementUnmeasurable
             ? "Pull requests, reviews, and issues are beyond GitHub's measurement limit for this account."

@@ -4,7 +4,7 @@ using Domain.Services;
 namespace Domain.Tests;
 
 /// <summary>
-/// FR-017 / FR-018 / FR-024 — the resource-limit degraded derivation path. When
+/// FR-017 / FR-018 / FR-024 - the resource-limit degraded derivation path. When
 /// contribution detail is unmeasurable, WIS is "beyond measure" (excluded from class/rank)
 /// and CON is derived from account age alone. These tests pin the load-bearing invariants
 /// the architecture council required: the flag is authoritative, exclusion is by flag not
@@ -16,8 +16,8 @@ public sealed class UnmeasurableDerivationTests
     [Trait("task", "FR-017")]
     public void The_flag_is_authoritative_and_ignores_any_engagement_field_values()
     {
-        // engagementUnmeasurable is set, but the engagement fields carry values that — if the
-        // calculator ever read them — would make WIS 20 and pull the streak into CON. It must not.
+        // engagementUnmeasurable is set, but the engagement fields carry values that - if the
+        // calculator ever read them - would make WIS 20 and pull the streak into CON. It must not.
         var withStaleValues = new ProfileSnapshot
         {
             AccountId = 1,
@@ -41,16 +41,16 @@ public sealed class UnmeasurableDerivationTests
         var a = CharacterGenerator.Generate(withStaleValues);
         var b = CharacterGenerator.Generate(withNulls);
 
-        Assert.Equal(b.Abilities, a.Abilities); // identical — the stale fields were never read
+        Assert.Equal(b.Abilities, a.Abilities); // identical - the stale fields were never read
         Assert.Equal(b.Class, a.Class);
 
         var wis = a.Abilities.Single(x => x.Ability == Ability.Wis);
         Assert.True(wis.Unmeasurable);
-        Assert.Equal(3, wis.Value); // sentinel — NOT the 20 the stale engagement would yield
+        Assert.Equal(3, wis.Value); // sentinel - NOT the 20 the stale engagement would yield
 
         var con = a.Abilities.Single(x => x.Ability == Ability.Con);
         Assert.True(con.Partial);
-        Assert.Equal(14, con.Value); // age-only (age 1000, v1 Cmax) — NOT the 16 a 365-day streak would give
+        Assert.Equal(16, con.Value); // age-only (age 1000, v2 Cmax) - NOT the ~18 that blending the stale 365-day streak would give
     }
 
     [Fact]

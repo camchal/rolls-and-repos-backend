@@ -3,7 +3,7 @@ using Application.Ports;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-16 / SEC-T-1 — request logging carries operational fields only. Across every
+/// BE-16 / SEC-T-1 - request logging carries operational fields only. Across every
 /// outcome path the login never appears in cleartext (it is keyed by a hash), and
 /// neither the service token nor an Authorization header is ever logged
 /// (NFR-012, SEC-010, SEC-002).

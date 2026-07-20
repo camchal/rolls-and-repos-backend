@@ -1,7 +1,7 @@
 namespace Application;
 
 /// <summary>
-/// BE-3 / ADR-0004 — the closed set of use-case outcomes returned by
+/// BE-3 / ADR-0004 - the closed set of use-case outcomes returned by
 /// <see cref="GenerateCharacterSheetHandler"/>. Ordinary control-flow outcomes are
 /// modelled as data, not exceptions; the Api is the <em>only</em> layer that maps
 /// them to HTTP status codes (Success→200; NotFound/Blocked/NotAPerson→404;
@@ -35,7 +35,7 @@ public abstract record GenerateResult
         public static readonly Unavailable Instance = new();
     }
 
-    /// <summary>An Organization or bot login — personal profiles only (FR-005, ADR-0005).</summary>
+    /// <summary>An Organization or bot login - personal profiles only (FR-005, ADR-0005).</summary>
     public sealed record NotAPerson : GenerateResult
     {
         public static readonly NotAPerson Instance = new();

@@ -3,7 +3,7 @@ using Domain;
 namespace Application.Ports;
 
 /// <summary>
-/// BE-2 — the outbound port that resolves a GitHub login to a time-resolved
+/// BE-2 - the outbound port that resolves a GitHub login to a time-resolved
 /// <see cref="ProfileSnapshot"/> (DR-001). Framework-free: the Application layer
 /// depends only on this abstraction, while the GraphQL/HTTP mechanism, rate-limit
 /// citizenship and retries live in an Infrastructure adapter (ADR-0001, NFR-008).
@@ -17,7 +17,7 @@ public interface IGitHubProfileProvider
 /// <summary>
 /// The closed set of provider outcomes (ADR-0004 applied at the port). A private
 /// constructor plus nested sealed cases keep it exhaustively switchable and closed
-/// to outside extension. The not-a-person <em>policy</em> is not modelled here —
+/// to outside extension. The not-a-person <em>policy</em> is not modelled here -
 /// the provider reports the <see cref="FetchedProfile.AccountType"/> as a fact and
 /// the handler decides (ADR-0005), keeping outcome policy in the Application layer.
 /// </summary>
@@ -45,15 +45,18 @@ public abstract record ProfileFetchOutcome
 
 /// <summary>
 /// A resolved GitHub account: the pure, numeric <see cref="ProfileSnapshot"/> that
-/// feeds derivation, plus the subject display fields (login, avatar) joined in at
-/// the DTO boundary and the <see cref="AccountType"/> used for the personal-profile
+/// feeds derivation, plus the subject display fields (login, avatar, bio) joined in
+/// at the DTO boundary and the <see cref="AccountType"/> used for the personal-profile
 /// policy. None of the non-snapshot fields are ever passed into the pure Domain.
+/// <see cref="Bio"/> is nullable - GitHub returns null (or empty) for a profile with
+/// no bio, and the empty-state copy is a frontend presentation concern (ADR-0011).
 /// </summary>
 public sealed record FetchedProfile(
     ProfileSnapshot Snapshot,
     GitHubAccountType AccountType,
     string Login,
-    string AvatarUrl);
+    string AvatarUrl,
+    string? Bio = null);
 
 /// <summary>
 /// The GitHub account kinds we distinguish. Only <see cref="User"/> yields a

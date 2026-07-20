@@ -3,10 +3,10 @@ using System.Net;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-10 / SEC-T-3 — the username is validated at the edge against GitHub's grammar
+/// BE-10 / SEC-T-3 - the username is validated at the edge against GitHub's grammar
 /// (FR-004) and a non-match is rejected with 400 <em>before</em> any upstream call
 /// (SEC-012). The length cap runs before the regex, so an over-long input is refused
-/// in O(1) and never reaches GitHub — the ReDoS-safety guarantee.
+/// in O(1) and never reaches GitHub - the ReDoS-safety guarantee.
 /// </summary>
 public sealed class UsernameValidationTests
 {

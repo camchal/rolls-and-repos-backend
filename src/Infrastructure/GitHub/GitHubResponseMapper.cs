@@ -4,7 +4,7 @@ using Domain;
 namespace Infrastructure.GitHub;
 
 /// <summary>
-/// BE-6 — projects a parsed GraphQL response into a <see cref="ProfileFetchOutcome"/>,
+/// BE-6 - projects a parsed GraphQL response into a <see cref="ProfileFetchOutcome"/>,
 /// pre-computing every time-derived quantity into integers so the Domain stays
 /// time-free (ADR-0006): account age from <c>createdAt</c> and the current instant,
 /// the longest streak from the contribution calendar, the top-100 star sum, and the
@@ -16,7 +16,7 @@ namespace Infrastructure.GitHub;
 internal static class GitHubResponseMapper
 {
     /// <summary>The GraphQL error type GitHub returns (HTTP 200, null data) when a query
-    /// exceeds its per-query resource budget — permanent for that account+query, not
+    /// exceeds its per-query resource budget - permanent for that account+query, not
     /// transient (DR-005). Matched ordinally against the untrusted upstream string.</summary>
     private const string ResourceLimitsExceeded = "RESOURCE_LIMITS_EXCEEDED";
 
@@ -28,7 +28,7 @@ internal static class GitHubResponseMapper
     /// True iff this is a whole-query resource-limit rejection: no owner resolved AND
     /// <em>every</em> error is <c>RESOURCE_LIMITS_EXCEEDED</c> (DR-005). GitHub returns this
     /// as either <c>data:null</c> or <c>data:{repositoryOwner:null}</c> (the shape depends on
-    /// the query), so the owner-null check covers both. Fail-closed — a mixed/unrecognized
+    /// the query), so the owner-null check covers both. Fail-closed - a mixed/unrecognized
     /// <c>errors[]</c>, or a rejection that still resolved an owner (real partial data), is
     /// NOT a resource-limit case and stays on the Unavailable path via <see cref="Map"/>. The
     /// caller checks this only on the primary response, never the reduced one, so a fallback
@@ -43,8 +43,8 @@ internal static class GitHubResponseMapper
     /// Project a parsed response into an outcome. <paramref name="reduced"/> marks the
     /// response as coming from the reduced fallback query (DR-005): the engagement detail
     /// (PRs/reviews/issues + daily streak) was never requested, so it is recorded as
-    /// unmeasurable rather than a measured zero. Any <c>errors[]</c> here — including on a
-    /// reduced response — maps to Unavailable (fail-closed, terminal).
+    /// unmeasurable rather than a measured zero. Any <c>errors[]</c> here - including on a
+    /// reduced response - maps to Unavailable (fail-closed, terminal).
     /// </summary>
     public static ProfileFetchOutcome Map(GraphQlResponse response, DateTimeOffset now, bool reduced = false)
     {
@@ -100,7 +100,8 @@ internal static class GitHubResponseMapper
             StreakAtMeasurableLimit = longestStreak is >= StreakWindowDays,
         };
 
-        return new ProfileFetchOutcome.Found(new FetchedProfile(snapshot, GitHubAccountType.User, owner.Login, avatarUrl));
+        return new ProfileFetchOutcome.Found(
+            new FetchedProfile(snapshot, GitHubAccountType.User, owner.Login, avatarUrl, owner.Bio));
     }
 
     private static int? AccountAgeDays(DateTimeOffset? createdAt, DateTimeOffset now) =>

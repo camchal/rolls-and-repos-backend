@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// BE-8 — the in-memory cache adapter (NFR-003/008, SEC-005). Basic round-trip and
+/// BE-8 - the in-memory cache adapter (NFR-003/008, SEC-005). Basic round-trip and
 /// miss semantics keyed by normalized login; the entry is stored with a bounded size
 /// so the cache cannot grow unbounded. (Eviction-under-pressure and TTL expiry are
 /// verified end-to-end by SEC-T-8 in the Api phase.)
@@ -61,7 +61,7 @@ public sealed class MemoryCharacterCacheTests
     public void Entries_declare_a_size_so_a_size_limited_cache_accepts_them()
     {
         // A MemoryCache with SizeLimit throws on Set unless every entry declares a Size.
-        // That this Set succeeds proves the adapter sets Size = 1 — the basis for the
+        // That this Set succeeds proves the adapter sets Size = 1 - the basis for the
         // entry cap (deterministic eviction under pressure is covered by SEC-T-8).
         using var cache = NewCache(sizeLimit: 5);
 
