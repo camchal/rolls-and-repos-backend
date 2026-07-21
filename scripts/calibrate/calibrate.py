@@ -128,7 +128,8 @@ class Client:
         self.calls += 1
         req = urllib.request.Request(url, headers=self._headers())
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            # offline dev tool; the url is the GitHub API, built here, never user-controlled.
+            with urllib.request.urlopen(req, timeout=30) as r:  # nosemgrep
                 body = json.load(r)
                 self._respect_limits(r.headers)
                 self._pace()
@@ -145,7 +146,8 @@ class Client:
         payload = json.dumps({"query": query, "variables": variables}).encode()
         req = urllib.request.Request(GRAPHQL, data=payload, headers={**self._headers(), "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            # offline dev tool; the url is the GitHub API, built here, never user-controlled.
+            with urllib.request.urlopen(req, timeout=30) as r:  # nosemgrep
                 body = json.load(r)
                 self._respect_limits(r.headers)
                 self._pace()

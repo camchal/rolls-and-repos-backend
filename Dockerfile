@@ -40,6 +40,10 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 
+# Non-root by default in the chiseled base; declared explicitly so the guarantee
+# is pinned here (and satisfies static Dockerfile scanners). $APP_UID = 1654 "app".
+USER $APP_UID
+
 # SEC-002: the GitHub PAT is injected at runtime (Cloud Run secret / `docker run -e
 # GitHub__Token=...`), never baked into the image.
 ENTRYPOINT ["dotnet", "Api.dll"]
