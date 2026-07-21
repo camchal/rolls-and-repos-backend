@@ -5,4 +5,6 @@ FROM node:24-alpine
 WORKDIR /app
 COPY server.mjs .
 EXPOSE 443 9099
+# Drop to the non-root user the node image ships (local test helper, but keep it clean).
+USER node
 CMD ["node", "server.mjs"]

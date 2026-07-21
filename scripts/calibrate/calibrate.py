@@ -128,6 +128,7 @@ class Client:
         self.calls += 1
         req = urllib.request.Request(url, headers=self._headers())
         try:
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected -- offline dev tool; url is the GitHub API, built here, never user-controlled.
             with urllib.request.urlopen(req, timeout=30) as r:
                 body = json.load(r)
                 self._respect_limits(r.headers)
@@ -145,6 +146,7 @@ class Client:
         payload = json.dumps({"query": query, "variables": variables}).encode()
         req = urllib.request.Request(GRAPHQL, data=payload, headers={**self._headers(), "Content-Type": "application/json"})
         try:
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected -- offline dev tool; url is the GitHub API, built here, never user-controlled.
             with urllib.request.urlopen(req, timeout=30) as r:
                 body = json.load(r)
                 self._respect_limits(r.headers)
