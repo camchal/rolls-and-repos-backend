@@ -4,7 +4,7 @@ name: ci
 # build (QA-13, NFR-006/013). Coverage is collected on all suites EXCEPT
 # Architecture.Tests: Coverlet instruments the Domain assembly and injects a tracker
 # type, which the NetArchTest purity guard (correctly) flags as a forbidden dependency
-# — so the structural suite runs without instrumentation.
+# - so the structural suite runs without instrumentation.
 # push covers every branch (develop / task/** / release/**); pull_request adds the
 # gate on PRs into the integration + historical branches (CONTRIBUTING.md).
 on:
@@ -32,10 +32,10 @@ jobs:
       - name: Build (warnings are errors)
         run: dotnet build -c Release --no-restore
 
-      - name: Test — structural suite (no coverage; see note above)
+      - name: Test - structural suite (no coverage; see note above)
         run: dotnet test tests/Architecture.Tests/Architecture.Tests.csproj -c Release --no-build
 
-      - name: Test — unit + integration suites (with coverage)
+      - name: Test - unit + integration suites (with coverage)
         run: |
           for project in Domain Application Infrastructure Api; do
             dotnet test "tests/$project.Tests/$project.Tests.csproj" -c Release --no-build \
@@ -48,5 +48,5 @@ jobs:
           echo "Line-rate per suite:"
           find ./coverage -name 'coverage.cobertura.xml' | sort | while read -r file; do
             rate=$(grep -o 'line-rate="[0-9.]*"' "$file" | head -1)
-            echo "  $file — $rate"
+            echo "  $file - $rate"
           done

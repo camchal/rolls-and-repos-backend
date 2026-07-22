@@ -1,40 +1,57 @@
 # Rolls & Repos
 
-Turn a **public GitHub profile** into a **D&D character sheet**. Enter a
-username, get six ability scores, a class, and a character level — each derived
-transparently from public developer activity.
+Turns a public GitHub profile into a D&D character sheet: six ability scores, a
+class, and a level, derived deterministically from public GitHub activity.
 
-This project is built **spec-driven**: the specification is the source of truth,
-and code is a downstream artifact. We define behavior in full before we write
-implementation.
+Backend derivation engine and system of record. The React frontend that renders
+the sheet lives in [rolls-and-repos-frontend](../rolls-and-repos-frontend).
 
-## Spec-Driven Development flow (GitHub Spec Kit)
+## Tech stack
 
+.NET 10, C#, Clean Architecture (Domain / Application / Infrastructure / Api),
+GitHub GraphQL API, xUnit + NetArchTest, Docker, Google Cloud Run.
+
+## Endpoints
+
+| Method | Route | Returns |
+|--------|-------|---------|
+| GET | `/api/character/{username}` | Character sheet JSON (`CharacterSheetDto`) |
+| GET | `/health` | Liveness probe |
+| GET | `/version` | Build and calibration version info |
+
+## Application flow
+
+```mermaid
+flowchart LR
+    Client -->|GET /api/character/username| Api
+    Api --> Cache{cached?}
+    Cache -->|hit| Api
+    Cache -->|miss| GitHub[GitHub GraphQL]
+    GitHub --> Domain[Derivation]
+    Domain --> Cache
+    Api -->|character sheet JSON| Client
 ```
-constitution  →  spec  →  plan  →  tasks  →  implement
-   (done)       (draft)   (next)   (later)    (later)
+
+## Layers
+
+```mermaid
+flowchart LR
+    Api --> Application
+    Infrastructure --> Application
+    Application --> Domain
 ```
 
-1. **Constitution** — the non-negotiable project principles.
-   → [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
-2. **Spec** — WHAT the product does and WHY. No technology. Numbered,
-   testable requirements + the full stat-derivation logic.
-   → [`specs/001-core-character-sheet/spec.md`](specs/001-core-character-sheet/spec.md)
-3. **Plan** — HOW. Architecture, stack, data flow. *(not yet written)*
-4. **Tasks** — ordered, testable work items derived from the plan. *(not yet)*
-5. **Implement** — code that satisfies tasks; tests trace to requirements.
+Same profile always produces the same character; randomness is seeded from the
+account id, never the clock. Design docs, ADRs, and the threat model live in the
+repo (`specs/`, `docs/adr/`, `security.md`).
 
-## Current status
+## Run locally
 
-| Artifact | State |
-|----------|-------|
-| Constitution v1.0.0 | ✅ ratified |
-| Core Character Sheet spec | 📝 draft — 4 open questions to resolve |
-| Plan | ⬜ not started |
-| Tasks | ⬜ not started |
+```bash
+dotnet test                     # full suite
+dotnet run --project src/Api    # needs GitHub:Token via user-secrets or env
+```
 
-## Next step
+## License
 
-Resolve the four open questions at the bottom of the
-[spec](specs/001-core-character-sheet/spec.md#12-open-questions-rollup), then the
-spec is ready for the planning phase.
+_TODO: add a LICENSE before making this repo public._

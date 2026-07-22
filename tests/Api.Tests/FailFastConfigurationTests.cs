@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-12 / SEC-002 — the GitHub PAT is required. With no token from any source the
+/// BE-12 / SEC-002 - the GitHub PAT is required. With no token from any source the
 /// composition root fails fast at startup (ValidateOnStart) rather than silently
 /// serving a stream of Unavailable responses from an unauthenticated endpoint.
 /// </summary>

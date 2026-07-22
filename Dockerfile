@@ -3,7 +3,7 @@
 # ---- build ----------------------------------------------------------------
 # Runs natively on the builder's architecture (fast), then cross-publishes to
 # the target architecture ($TARGETARCH is amd64 or arm64, set by `docker build`).
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0@sha256:ed034a8bf0b24ded0cbbac07e17825d8e9ebfe21e308191d0f7421eaf5ad4664 AS build
 ARG TARGETARCH
 WORKDIR /source
 
@@ -32,13 +32,17 @@ RUN dotnet publish src/Api/Api.csproj \
 # Chiseled: no shell, no package manager, non-root by default -> small + hardened.
 # The "-extra" variant bundles ICU + tzdata (the app does date-window math for the
 # GitHub contribution range, so keep real globalization data rather than invariant).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:f9bd6be9b5ab75b8196bff0f0972580edaea7fa8ca04e6ef530950e33caee5b0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
 
 # Cloud Run routes traffic to $PORT (8080 by default); Kestrel listens there.
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
+
+# Non-root by default in the chiseled base; declared explicitly so the guarantee
+# is pinned here (and satisfies static Dockerfile scanners). $APP_UID = 1654 "app".
+USER $APP_UID
 
 # SEC-002: the GitHub PAT is injected at runtime (Cloud Run secret / `docker run -e
 # GitHub__Token=...`), never baked into the image.

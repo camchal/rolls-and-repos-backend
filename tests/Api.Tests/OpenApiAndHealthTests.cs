@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-17 / SEC-T-7 — a liveness probe is always available, and the OpenAPI document
+/// BE-17 / SEC-T-7 - a liveness probe is always available, and the OpenAPI document
 /// is served outside Production but returns 404 in Production so the schema is not
 /// exposed there (SEC-026). (The production no-leak 500 is covered by
 /// <c>StatusMappingTests</c>.)
@@ -40,7 +40,7 @@ public sealed class OpenApiAndHealthTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var version = doc.RootElement.GetProperty("version").GetString();
-        Assert.Matches(@"^\d+\.\d+\.\d+$", version!); // shape, not the literal — a bump stays green
+        Assert.Matches(@"^\d+\.\d+\.\d+$", version!); // shape, not the literal - a bump stays green
     }
 
     [Fact]

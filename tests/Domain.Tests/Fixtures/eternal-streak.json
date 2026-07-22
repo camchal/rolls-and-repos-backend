@@ -1,7 +1,7 @@
 {
   "name": "eternal-streak",
-  "description": "Eternal streak (FR-019): the longest streak filled the whole 12-month window, so its true length runs past what one query can see and is unmeasurable. StreakAtMeasurableLimit is authoritative: CON takes the streak at maximum and is flagged eternal (the frontend renders it as beyond-measure). Everyone else's streak is scored by the normal curve, unchanged.",
-  "calibrationVersion": "v1-pilot",
+  "description": "Eternal streak (FR-019): the longest streak filled the whole 12-month window, so its true length runs past what one query can see and is unmeasurable. StreakAtMeasurableLimit is authoritative: CON takes the streak at maximum and is flagged eternal (the frontend renders it as beyond-measure). Everyone else\u0027s streak is scored by the normal curve, unchanged.",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 365,
@@ -17,19 +17,19 @@
   },
   "expected": {
     "class": "Barbarian",
-    "level": 15,
+    "level": 16,
     "overallRank": 4,
     "abilities": {
       "Str": {
-        "value": 15,
+        "value": 16,
         "tierIndex": 3
       },
       "Dex": {
-        "value": 11,
-        "tierIndex": 2
+        "value": 15,
+        "tierIndex": 3
       },
       "Con": {
-        "value": 18,
+        "value": 19,
         "tierIndex": 4,
         "eternal": true
       },
@@ -38,7 +38,7 @@
         "tierIndex": 1
       },
       "Wis": {
-        "value": 14,
+        "value": 16,
         "tierIndex": 3
       },
       "Cha": {

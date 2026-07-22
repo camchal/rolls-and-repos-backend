@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    Solution-wide build policy — one source of truth for every project (NFR-013, BE-1).
+    Solution-wide build policy - one source of truth for every project (NFR-013, BE-1).
     TargetFramework stays per-project by convention; everything else is centralized here.
   -->
   <PropertyGroup>
@@ -12,12 +12,12 @@
   </PropertyGroup>
 
   <!--
-    Product version — the ONE source of truth for the whole backend (CONTRIBUTING.md).
+    Product version - the ONE source of truth for the whole backend (CONTRIBUTING.md).
     Kept in lockstep with the frontend's package.json. Feature/task merges bump the
     PATCH (1.0.x); a release bumps the MINOR (1.x.0). Surfaced by GET /version.
   -->
   <PropertyGroup>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
   </PropertyGroup>
 
 </Project>

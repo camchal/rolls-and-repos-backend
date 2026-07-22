@@ -9,7 +9,7 @@ namespace Application.Tests;
 /// In-memory port doubles for the Application lifecycle tests (QA-7). They record
 /// just enough interaction (call counts, last argument, cache contents) to assert
 /// the handler's ordering and side effects without any real GitHub, cache, or
-/// config — the ports are the seam that makes the use case unit-testable.
+/// config - the ports are the seam that makes the use case unit-testable.
 /// </summary>
 internal sealed class FakeGitHubProfileProvider(ProfileFetchOutcome outcome) : IGitHubProfileProvider
 {

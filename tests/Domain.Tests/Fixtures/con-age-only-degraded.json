@@ -1,7 +1,7 @@
 {
   "name": "con-age-only-degraded",
-  "description": "CON age-only (FR-018): with the streak unmeasurable, CON is derived from account age alone \u2192 17 and WINS the class (Barbarian) \u2014 proving a partial CON is a real score that still competes for class. Had the streak been a phantom 0 (the pre-fix bug), CON would be 10 and the class would flip to Fighter.",
-  "calibrationVersion": "v1-pilot",
+  "description": "CON age-only (FR-018): with the streak unmeasurable, CON is derived from account age alone \u2192 17 and WINS the class (Barbarian) - proving a partial CON is a real score that still competes for class. Had the streak been a phantom 0 (the pre-fix bug), CON would be 10 and the class would flip to Fighter.",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 3100,
@@ -14,19 +14,19 @@
   },
   "expected": {
     "class": "Barbarian",
-    "level": 14,
+    "level": 15,
     "overallRank": 4,
     "abilities": {
       "Str": {
-        "value": 13,
-        "tierIndex": 2
+        "value": 14,
+        "tierIndex": 3
       },
       "Dex": {
-        "value": 9,
-        "tierIndex": 1
+        "value": 12,
+        "tierIndex": 2
       },
       "Con": {
-        "value": 17,
+        "value": 19,
         "tierIndex": 4,
         "partial": true
       },

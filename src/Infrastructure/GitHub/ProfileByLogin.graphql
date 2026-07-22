@@ -5,6 +5,7 @@ query ProfileByLogin($login: String!, $from: DateTime!, $to: DateTime!) {
       login
       databaseId
       avatarUrl
+      bio
       createdAt
       followers {
         totalCount

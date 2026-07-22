@@ -7,7 +7,7 @@ using Domain.Services;
 namespace Domain.Tests;
 
 /// <summary>
-/// DOM-4 / DOM-12 / QA-6 — tier bucketing, the version stamp, and the
+/// DOM-4 / DOM-12 / QA-6 - tier bucketing, the version stamp, and the
 /// score/rank/look separation (FR-050, FR-052, FR-055, FR-056, ADR-0011).
 /// </summary>
 public sealed class RankTests
@@ -56,7 +56,7 @@ public sealed class RankTests
     public void Domain_emits_no_presentation_fields_only_tier_index_and_version()
     {
         // FR-052 / ADR-0011: the backend never emits names, colors, gradients, or
-        // effects — those live in the frontend rank-theme map. Guard the output
+        // effects - those live in the frontend rank-theme map. Guard the output
         // types against any such member creeping in.
         string[] forbidden = ["name", "color", "colour", "gradient", "effect", "label", "theme"];
 

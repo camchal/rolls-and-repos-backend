@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.Tests;
 
 /// <summary>
-/// BE-7 / SEC-T-6 / SEC-T-13 — the GraphQL client adapter (FR-001/002/005/006,
+/// BE-7 / SEC-T-6 / SEC-T-13 - the GraphQL client adapter (FR-001/002/005/006,
 /// DR-001/002/003, NFR-002, SEC-001/006/011/014). Control-flow outcomes are never
 /// thrown; the client only ever POSTs to the constant GitHub host; the token and
 /// User-Agent are sent; and over-deep, over-sized, or errored payloads fail safe.
@@ -27,7 +27,7 @@ public sealed class GitHubGraphQlClientTests
         "repositories":{"nodes":[{"stargazerCount":100,"primaryLanguage":{"name":"C#"}}]}}}}
         """;
 
-    // A whole-query resource-limit rejection (HTTP 200, null data) — the DR-005 trigger.
+    // A whole-query resource-limit rejection (HTTP 200, null data) - the DR-005 trigger.
     private const string ResourceLimitJson =
         """{"data":null,"errors":[{"message":"Resource limits for this query exceeded.","type":"RESOURCE_LIMITS_EXCEEDED"}]}""";
 
@@ -138,7 +138,7 @@ public sealed class GitHubGraphQlClientTests
 
         await Client(handler).FetchAsync("octocat");
 
-        // Exactly one outbound call — the POST. Avatars and other URLs are never fetched.
+        // Exactly one outbound call - the POST. Avatars and other URLs are never fetched.
         var request = Assert.Single(handler.Requests);
         Assert.Equal(HttpMethod.Post, request.Method);
         Assert.Equal("api.github.com", request.RequestUri!.Host);
@@ -200,7 +200,7 @@ public sealed class GitHubGraphQlClientTests
     public async Task Reduced_fallback_that_still_errors_is_unavailable_and_never_falls_back_again()
     {
         // Primary AND reduced both hit the resource limit; a third body is offered but must
-        // never be requested — the fallback is terminal (no infinite loop).
+        // never be requested - the fallback is terminal (no infinite loop).
         var handler = Sequence(ResourceLimitJson, ResourceLimitJson, ValidUserJson);
 
         Assert.IsType<ProfileFetchOutcome.Unavailable>(await Client(handler).FetchAsync("bagder"));
@@ -217,6 +217,6 @@ public sealed class GitHubGraphQlClientTests
             Options.Create(new GitHubBudgetOptions { Limit = 0, Window = TimeSpan.FromHours(1) }));
 
         Assert.IsType<ProfileFetchOutcome.Unavailable>(await Client(handler, budget: spent).FetchAsync("bagder"));
-        Assert.Single(handler.Requests);            // primary only — the fallback was refused a budget slot
+        Assert.Single(handler.Requests);            // primary only - the fallback was refused a budget slot
     }
 }

@@ -3,7 +3,7 @@ using Domain.Calibration;
 namespace Domain.Services;
 
 /// <summary>
-/// DOM-11 — character level 1–20 from an "experience" composite of
+/// DOM-11 - character level 1–20 from an "experience" composite of
 /// <b>70% last-12-month contributions + 30% account tenure</b> (FR-022).
 ///
 /// The two inputs are normalized with the same log formula as ability scores,

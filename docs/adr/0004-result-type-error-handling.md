@@ -1,6 +1,6 @@
 # ADR-0004: Result type for use-case outcomes
 
-**Status:** Accepted — 2026-07-15
+**Status:** Accepted - 2026-07-15
 
 ## Context
 The handler can end in several non-exceptional ways: success, user-not-found,
@@ -8,7 +8,7 @@ subject-blocked, or upstream-unavailable. How it signals these shapes every
 layer boundary and was the most under-specified decision in the plan.
 
 ## Decision
-`GenerateCharacterSheetHandler` returns a **result type** — a discriminated
+`GenerateCharacterSheetHandler` returns a **result type** - a discriminated
 outcome (`Success | NotFound | Blocked | Unavailable`). The Api endpoint is the
 **only** place that maps outcomes to HTTP status codes (200/404/404/503).
 

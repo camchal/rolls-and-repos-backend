@@ -1,0 +1,10 @@
+# Generated at runtime — never commit these
+node_modules/
+results/
+report.html
+
+# Throwaway local TLS material (gitleaks would flag committed keys anyway)
+certs/*.pem
+certs/*.crt
+certs/*.key
+certs/*.srl

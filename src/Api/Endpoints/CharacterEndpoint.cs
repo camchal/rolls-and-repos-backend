@@ -8,7 +8,7 @@ using Application;
 namespace Api.Endpoints;
 
 /// <summary>
-/// BE-10/BE-11 — the one endpoint and the <em>only</em> place that knows HTTP status
+/// BE-10/BE-11 - the one endpoint and the <em>only</em> place that knows HTTP status
 /// codes exist (ADR-0004). It validates the username at the edge against GitHub's
 /// grammar and rejects a non-match with 400 <em>before</em> any upstream call
 /// (FR-004, SEC-012), then maps the handler's closed <see cref="GenerateResult"/>
@@ -20,7 +20,7 @@ namespace Api.Endpoints;
 /// cannot be used to confirm that a specific account exists and has opted out
 /// (SEC-025, and the profile-enumeration concern in the threat model).</para>
 ///
-/// <para>BE-16: each request emits one structured operational log — outcome, status,
+/// <para>BE-16: each request emits one structured operational log - outcome, status,
 /// duration, and a short <em>hash</em> of the login (never the login itself, never
 /// the token or any payload) (NFR-012, SEC-010).</para>
 /// </summary>
@@ -30,7 +30,7 @@ public static partial class CharacterEndpoint
     private const int MaxUsernameLength = 39;
 
     // Anchored, culture-invariant, source-generated (compiled at build, not runtime),
-    // with a hard match timeout — ReDoS-safe by construction (SEC-012). The pattern is
+    // with a hard match timeout - ReDoS-safe by construction (SEC-012). The pattern is
     // linear, but the length pre-check below means the engine never even sees an
     // over-long input.
     [GeneratedRegex("^[a-zA-Z0-9-]{1,39}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
@@ -61,7 +61,7 @@ public static partial class CharacterEndpoint
         var logger = loggerFactory.CreateLogger(LogCategory);
         var startedAt = Stopwatch.GetTimestamp();
 
-        // Length cap first, then the regex — a 40+ char username is rejected in O(1)
+        // Length cap first, then the regex - a 40+ char username is rejected in O(1)
         // and never reaches the GitHub call (SEC-012, SEC-T-3).
         if (!IsValidUsername(username))
         {
@@ -119,7 +119,7 @@ public static partial class CharacterEndpoint
             outcome, statusCode, elapsedMs, HashUser(username));
     }
 
-    // A short, stable correlation key for the login — never the login itself (SEC-010).
+    // A short, stable correlation key for the login - never the login itself (SEC-010).
     // The login is public, so this is for log hygiene/aggregation, not secrecy.
     private static string HashUser(string username)
     {

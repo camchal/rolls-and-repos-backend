@@ -4,7 +4,7 @@ using Domain;
 namespace Application;
 
 /// <summary>
-/// BE-4 — the use case: turn a typed GitHub login into a character-sheet outcome
+/// BE-4 - the use case: turn a typed GitHub login into a character-sheet outcome
 /// (FR-006/040/041). It owns the <em>order</em> of steps, not the mechanisms
 /// (ADR-0001): normalize the login once, serve a warm cache hit, otherwise resolve
 /// the profile, then gate and derive.
@@ -62,7 +62,7 @@ public sealed class GenerateCharacterSheetHandler
             return GenerateResult.Blocked.Instance;
         }
 
-        // Personal profiles only — never fabricate a sheet from absent org/bot data
+        // Personal profiles only - never fabricate a sheet from absent org/bot data
         // (FR-005, ADR-0005).
         if (profile.AccountType != GitHubAccountType.User)
         {
@@ -70,7 +70,8 @@ public sealed class GenerateCharacterSheetHandler
         }
 
         var sheet = CharacterGenerator.Generate(profile.Snapshot);
-        var dto = CharacterSheetMapper.ToDto(sheet, profile.Snapshot.AccountId, profile.Login, profile.AvatarUrl);
+        var dto = CharacterSheetMapper.ToDto(
+            sheet, profile.Snapshot.AccountId, profile.Login, profile.AvatarUrl, profile.Bio);
         _cache.Set(normalized, dto);
         return new GenerateResult.Success(dto);
     }

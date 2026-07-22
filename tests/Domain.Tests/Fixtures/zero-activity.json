@@ -1,7 +1,7 @@
 {
   "name": "zero-activity",
-  "description": "Brand-new / empty account \u2014 every metric absent. Proves the fair floor: null\u21920\u2192lowest valid score, a dignified Level 1, and the all-equal tie-break resolving to INT (Wizard). FR-003, FR-013c, FR-023, FR-054.",
-  "calibrationVersion": "v1-pilot",
+  "description": "Brand-new / empty account - every metric absent. Proves the fair floor: null\u21920\u2192lowest valid score, a dignified Level 1, and the all-equal tie-break resolving to INT (Wizard). FR-003, FR-013c, FR-023, FR-054.",
+  "calibrationVersion": "v2-firehose",
   "rankVersion": "v0",
   "snapshot": {
     "accountId": 1

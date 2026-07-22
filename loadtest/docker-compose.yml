@@ -1,0 +1,59 @@
+name: rolls-and-repos-loadtest
+
+# Two containers on one private network. The app is the REAL production image
+# (built from ../Dockerfile); only its upstream is swapped. The `api.github.com`
+# network alias makes the app's hardcoded https://api.github.com/graphql resolve
+# to the mock - the SEC-014 endpoint constant is never touched. TLS trust is
+# handled by mounting the throwaway local CA (SSL_CERT_FILE), so NO real GitHub
+# traffic is ever possible from inside this network.
+
+services:
+  mock-github:
+    build: ./mock-github
+    environment:
+      MOCK_LATENCY_MS: "40"   # simulate ~real GitHub round-trip
+    volumes:
+      - ./certs:/certs:ro
+    networks:
+      default:
+        aliases:
+          - api.github.com     # the app's DNS for GitHub now points here
+    ports:
+      - "9099:9099"            # admin stats/reset - read by run.mjs on the host
+
+  api:
+    build:
+      context: ..              # repo root (where the Dockerfile lives)
+      dockerfile: Dockerfile
+    depends_on:
+      - mock-github
+    environment:
+      # --- required by the app (fail-fast); a fake token - it never leaves the net ---
+      GitHub__Token: "loadtest-dummy-token-not-a-real-secret"
+      GitHub__UserAgent: "rolls-and-repos-loadtest"
+
+      # --- trust the local CA so the app accepts the mock's api.github.com cert ---
+      SSL_CERT_FILE: /certs/ca.pem
+
+      # --- production behaviour, but tell it TLS was terminated at the edge ---
+      # (autocannon sends X-Forwarded-Proto: https, so the HTTPS-redirect no-ops)
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ForwardedHeaders__TrustedProxyHops: "1"
+
+      # --- limits tightened so the protective layers trip quickly and visibly ---
+      RateLimit__PermitPerWindow: "30"
+      RateLimit__Window: "00:00:10"          # 30 req / 10s / IP
+      RateLimit__GlobalConcurrencyLimit: "1000"  # raised so per-IP + budget are the visible layers
+      GitHubBudget__Limit: "500"             # cap outbound "GitHub" calls per window
+      GitHubBudget__Window: "00:01:00"       # 500 / minute
+      CharacterCache__Ttl: "00:10:00"
+      CharacterCache__SizeLimit: "5000"
+    volumes:
+      - ./certs/ca.pem:/certs/ca.pem:ro
+      # belt-and-suspenders: also drop the CA into the system trust bundle path
+      - ./certs/ca.pem:/etc/ssl/certs/ca-certificates.crt:ro
+    ports:
+      - "8080:8080"
+
+networks:
+  default:

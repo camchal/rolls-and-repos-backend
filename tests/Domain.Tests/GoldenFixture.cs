@@ -5,7 +5,7 @@ using Domain;
 namespace Domain.Tests;
 
 /// <summary>
-/// QA-1 — the golden-fixture schema and loader (NFR-006). A fixture is an
+/// QA-1 - the golden-fixture schema and loader (NFR-006). A fixture is an
 /// anonymized, numeric-only, version-tagged <see cref="ProfileSnapshot"/> paired
 /// with the exact expected derived facts. Fixtures live as JSON beside the test
 /// assembly so they read as data, and a PII-guard test asserts they stay
@@ -43,7 +43,7 @@ public sealed record ExpectedAbility
 
     public required int TierIndex { get; init; }
 
-    /// <summary>Beyond measure (FR-017). Optional — defaults false, so existing fixtures are unchanged.</summary>
+    /// <summary>Beyond measure (FR-017). Optional - defaults false, so existing fixtures are unchanged.</summary>
     public bool Unmeasurable { get; init; }
 
     /// <summary>Measured from a subset of metrics, e.g. CON from age alone (FR-018). Optional, defaults false.</summary>

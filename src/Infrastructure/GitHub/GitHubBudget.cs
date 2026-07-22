@@ -3,10 +3,10 @@ using Microsoft.Extensions.Options;
 namespace Infrastructure.GitHub;
 
 /// <summary>
-/// BE-14 — the global outbound-GitHub-budget guard (ADR-0007, SEC-003). A single
+/// BE-14 - the global outbound-GitHub-budget guard (ADR-0007, SEC-003). A single
 /// process-wide fixed-window counter over <em>outbound</em> GitHub calls: the scarce
 /// resource (shared token quota) is capped directly, so per-IP rotation cannot push
-/// past the ceiling. <see cref="TryAcquire"/> is atomic — under contention exactly
+/// past the ceiling. <see cref="TryAcquire"/> is atomic - under contention exactly
 /// <c>Limit</c> callers win per window and the rest are refused (no oversell,
 /// SEC-T-4). Time comes from an injected <see cref="TimeProvider"/> so the window is
 /// deterministic under test.

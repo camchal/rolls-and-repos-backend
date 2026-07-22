@@ -4,9 +4,9 @@ using Domain.Calibration;
 namespace Domain.Tests;
 
 /// <summary>
-/// DOM-3 — table-consistency guard (FR-014, FR-015). This test pins the exact
+/// DOM-3 - table-consistency guard (FR-014, FR-015). This test pins the exact
 /// version string and every ceiling. If a ceiling changes, this test fails until
-/// it is updated — and the convention (documented on <see cref="CalibrationTable"/>)
+/// it is updated - and the convention (documented on <see cref="CalibrationTable"/>)
 /// is that the same commit must bump <c>CalibrationVersion</c>, so a Cmax change is
 /// always a visible version bump, never silent drift.
 /// </summary>
@@ -14,20 +14,20 @@ public sealed class CalibrationTableTests
 {
     private static readonly IReadOnlyDictionary<Metric, int> ExpectedCeilings = new Dictionary<Metric, int>
     {
-        [Metric.Contributions]     = 14_000,
-        [Metric.DistinctLanguages] = 49,
-        [Metric.AccountAgeDays]    = 39_000,
-        [Metric.LongestStreakDays] = 509,
-        [Metric.StarsTop100]       = 440,
-        [Metric.Engagement]        = 2_900,
-        [Metric.Followers]         = 180,
+        [Metric.Contributions]     = 9_700,
+        [Metric.DistinctLanguages] = 12,
+        [Metric.AccountAgeDays]    = 6_700,
+        [Metric.LongestStreakDays] = 365,
+        [Metric.StarsTop100]       = 350,
+        [Metric.Engagement]        = 1_100,
+        [Metric.Followers]         = 138,
     };
 
     [Fact]
     [Trait("task", "DOM-3")]
-    public void Default_version_is_the_v1_pilot_calibration()
+    public void Default_version_is_the_v2_firehose_calibration()
     {
-        Assert.Equal("v1-pilot", CalibrationTable.Default.CalibrationVersion);
+        Assert.Equal("v2-firehose", CalibrationTable.Default.CalibrationVersion);
     }
 
     [Fact]

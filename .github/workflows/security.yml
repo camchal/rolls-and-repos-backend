@@ -47,5 +47,28 @@ jobs:
               echo "::error::High/Critical vulnerable NuGet packages found"; exit 1
             fi
           else
-            echo "No .NET project yet — SCA skipped (activates when code lands)."
+            echo "No .NET project yet - SCA skipped (activates when code lands)."
           fi
+
+  container:
+    name: trivy (container / config scan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      # Filesystem scan: dependency + secret findings across the repo tree.
+      - name: trivy fs (fails on High/Critical vulns + secrets)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      # Config scan: Dockerfile + IaC misconfigurations.
+      - name: trivy config (fails on High/Critical misconfigs)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"

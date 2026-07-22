@@ -20,6 +20,9 @@ appsettings.Development.json
 # ── Parked prototype (see spec Future Phases; home TBD) ─
 pixel-dnd/
 
+# ── Local-only visual docs (not committed by request) ─
+diagrams/
+
 # ── OS / editor ──────────────────────────────────────
 .DS_Store
 Thumbs.db

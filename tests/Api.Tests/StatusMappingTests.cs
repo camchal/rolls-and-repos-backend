@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-11 / QA-8 — the Api is the only layer that maps the closed
+/// BE-11 / QA-8 - the Api is the only layer that maps the closed
 /// <see cref="Application.GenerateResult"/> union to HTTP (ADR-0004): Success→200,
 /// NotFound/NotAPerson→404, Unavailable→503, and any unexpected fault→a generic 500
 /// that leaks nothing (SEC-007). Error bodies are RFC-7807 ProblemDetails.

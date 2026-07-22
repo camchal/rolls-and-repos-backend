@@ -1,4 +1,4 @@
-# Implementation Plan — Rolls & Repos
+# Implementation Plan - Rolls & Repos
 
 **Status:** Draft · **Constitution:** v1.0.0 · **Spec:** `specs/001-core-character-sheet/spec.md` · **Requirements:** `requirements.md`
 
@@ -16,7 +16,7 @@ requirement IDs it satisfies so the plan stays traceable (Constitution I).
 | Frontend styling | Tailwind CSS |
 | Frontend testing | Vitest + React Testing Library |
 | Backend | ASP.NET Core Web API on **.NET 10 (LTS)** |
-| Backend architecture | Clean Architecture — 4 projects (Domain / Application / Infrastructure / Api) |
+| Backend architecture | Clean Architecture - 4 projects (Domain / Application / Infrastructure / Api) |
 | GitHub access | GraphQL via `HttpClient` + `System.Text.Json` (no code-gen client) |
 | Resilience | Polly (retry + exponential backoff, honors `Retry-After`) |
 | Cache | `IMemoryCache` behind an `ICharacterCache` port, TTL 30 min |
@@ -27,22 +27,22 @@ Decisions marked with alternatives are in §9.
 
 ---
 
-## 2. Clean Architecture — the model (keep this in mind)
+## 2. Clean Architecture - the model (keep this in mind)
 
 **The Dependency Rule:** source-code dependencies point **only inward**. An inner
 layer never names an outer one.
 
 ```
         ┌─────────────────────────────────────────┐
-        │  Api (Presentation) — ASP.NET, DI root   │   outer
+        │  Api (Presentation) - ASP.NET, DI root   │   outer
         │   ┌───────────────────────────────────┐  │
-        │   │ Infrastructure — GitHub client,    │  │
+        │   │ Infrastructure - GitHub client,    │  │
         │   │ cache, blocklist (adapters)        │  │
         │   │   ┌─────────────────────────────┐  │  │
-        │   │   │ Application — use cases,     │  │  │
+        │   │   │ Application - use cases,     │  │  │
         │   │   │ ports (interfaces)          │  │  │
         │   │   │   ┌───────────────────────┐ │  │  │
-        │   │   │   │ Domain — entities +   │ │  │  │
+        │   │   │   │ Domain - entities +   │ │  │  │
         │   │   │   │ derivation rules      │ │  │  │  inner
         │   │   │   │ (pure, no deps)       │ │  │  │
         │   │   │   └───────────────────────┘ │  │  │
@@ -53,20 +53,20 @@ layer never names an outer one.
 ```
 
 Seven principles this project leans on:
-1. **Dependency Rule** — inner layers know nothing of outer ones.
-2. **Dependency Inversion / Ports & Adapters** — the *Application* layer defines
+1. **Dependency Rule** - inner layers know nothing of outer ones.
+2. **Dependency Inversion / Ports & Adapters** - the *Application* layer defines
    interfaces (ports); *Infrastructure* implements them (adapters). The GitHub
    client, cache, and blocklist are all swappable.
-3. **Domain has zero framework references** — no ASP.NET, no `HttpClient`, no
+3. **Domain has zero framework references** - no ASP.NET, no `HttpClient`, no
    JSON attributes. Pure C#. This is what makes determinism (NFR-005) and
    pure-function testing (NFR-006) free.
-4. **Boundaries crossed with plain DTOs** — GitHub's API shapes never leak
+4. **Boundaries crossed with plain DTOs** - GitHub's API shapes never leak
    inward; map to domain types at the Infrastructure edge (DR-004).
-5. **Screaming Architecture** — names announce the domain (`CharacterSheet`,
+5. **Screaming Architecture** - names announce the domain (`CharacterSheet`,
    `AbilityScore`), not the framework.
-6. **Composition root at the edge** — only the Api project wires concrete
+6. **Composition root at the edge** - only the Api project wires concrete
    implementations to ports via DI. Everything else depends on abstractions.
-7. **Testability by construction** — pure domain + inverted dependencies means
+7. **Testability by construction** - pure domain + inverted dependencies means
    the whole use case runs against in-memory fakes, no network.
 
 ---
@@ -77,7 +77,7 @@ Seven principles this project leans on:
 <repo root>/                    # this repo IS the backend; the frontend is a separate repo
   RollsAndRepos.slnx
   src/
-    Domain/                     # inner core — depends on NOTHING
+    Domain/                     # inner core - depends on NOTHING
       Entities/
         CharacterSheet.cs        # aggregate: scores + class + level + subject
         AbilityScore.cs          # value object: name, value 3-20, explanation
@@ -89,7 +89,7 @@ Seven principles this project leans on:
         LevelCalculator.cs       # FR-022, FR-023
       ProfileSnapshot.cs         # immutable input value object (spec §10)
 
-    Application/                 # use cases — depends on Domain only
+    Application/                 # use cases - depends on Domain only
       Abstractions/              # PORTS (interfaces)
         IGitHubProfileProvider.cs
         ICharacterCache.cs
@@ -98,7 +98,7 @@ Seven principles this project leans on:
         GenerateCharacterSheetHandler.cs   # orchestrates the use case
         CharacterSheetDto.cs               # boundary DTO out
 
-    Infrastructure/              # adapters — implements Application ports
+    Infrastructure/              # adapters - implements Application ports
       GitHub/
         GitHubGraphQlClient.cs   # IGitHubProfileProvider; DR-001..DR-003
         GitHubQuery.graphql      # the single query (spec research note)
@@ -134,7 +134,7 @@ GET /api/character/{user}
 ```
 Notes:
 - Steps 3 is the only impure/IO step; it lives behind a port. Step 4 is pure and
-  deterministic — seed any randomness from `ProfileSnapshot.AccountId` (NFR-005).
+  deterministic - seed any randomness from `ProfileSnapshot.AccountId` (NFR-005).
 - Nonexistent user → provider returns "not found" → 404 + friendly message (FR-002).
 - Rate-limit/error → return cached else 503 + retry message (FR-040); Polly handles
   backoff and `Retry-After` (NFR-008).
@@ -144,7 +144,7 @@ Notes:
 ## 4. Frontend structure (React + TS)
 
 The frontend is a **thin presenter** of the backend's `CharacterSheetDto`. No
-derivation logic lives here — that stays in the Domain (single source of truth).
+derivation logic lives here - that stays in the Domain (single source of truth).
 
 ```
 frontend/
@@ -167,7 +167,7 @@ frontend/
   tests/                       # Vitest + RTL
 ```
 - Loading / error / not-found UX (FR-002, FR-040) comes straight from TanStack
-  Query states — no manual plumbing.
+  Query states - no manual plumbing.
 - Accessibility (NFR-007): semantic markup, contrast, keyboard nav, alt text on
   avatar/imagery.
 
@@ -194,7 +194,7 @@ shape is the published `contract/openapi.v1.json`):
   "rankVersion":        "v0"
 }
 ```
-Note: the backend emits only `tierIndex` — never a color, effect, or tier name.
+Note: the backend emits only `tierIndex` - never a color, effect, or tier name.
 The frontend maps `tierIndex` → visual treatment via its rank-theme map (ADR-0011).
 - `404` → user not found, opted-out, or not a personal profile (FR-002/005, NFR-004).
   Blocked is returned as the *same* generic 404 as not-found (SEC-025).
@@ -228,12 +228,12 @@ The frontend maps `tierIndex` → visual treatment via its rank-theme map (ADR-0
 - [x] Explanations carried on every `AbilityScore` (V).
 
 ## 8. Testing strategy
-- **Domain.Tests** — golden profiles: input `ProfileSnapshot` JSON → expected
+- **Domain.Tests** - golden profiles: input `ProfileSnapshot` JSON → expected
   `CharacterSheet`. Covers FR-010..FR-023. Fast, no IO.
-- **Application.Tests** — use case with fake provider/cache/blocklist. Covers the
+- **Application.Tests** - use case with fake provider/cache/blocklist. Covers the
   lifecycle branches (cached, blocked, not-found, error).
-- **Frontend** — RTL component tests for states + accessibility roles.
-- **Contract** — OpenAPI generation verified in CI.
+- **Frontend** - RTL component tests for states + accessibility roles.
+- **Contract** - OpenAPI generation verified in CI.
 
 ## 9. Key decisions & alternatives (confirm or veto)
 | Decision | Pick | Alternative | Why the pick |
@@ -243,7 +243,7 @@ The frontend maps `tierIndex` → visual treatment via its rank-theme map (ADR-0
 | Cache | `IMemoryCache` | Redis / distributed | Sufficient at class scale; port lets us swap later |
 | Styling | Tailwind | CSS Modules | Fast iteration, common in industry |
 | Repo layout | one repo, `/frontend` + `/backend` | two repos | Simpler for coursework |
-| Use-case invocation | direct DI of handler | **MediatR (rejected)** | One handler — MediatR is pure indirection (ADR-0010) |
+| Use-case invocation | direct DI of handler | **MediatR (rejected)** | One handler - MediatR is pure indirection (ADR-0010) |
 | Error signaling | result type → HTTP in Api | typed exceptions | Control-flow outcomes aren't exceptions (ADR-0004) |
 | Mapping | hand-written `ToDto`/`ToSnapshot` | AutoMapper (rejected) | Explicit, debuggable; hides nothing |
 | Dependency-rule enforcement | `NetArchTest` suite | review only | Makes the rule executable (ADR-0009) |

@@ -12,11 +12,11 @@ using Polly;
 namespace Infrastructure;
 
 /// <summary>
-/// BE-12/BE-13 — the Infrastructure composition module. The Api composition root
+/// BE-12/BE-13 - the Infrastructure composition module. The Api composition root
 /// calls this to wire the outbound adapters behind their Application ports without
 /// naming any concrete type itself. The GitHub token is bound from configuration
 /// (user-secrets in dev, the <c>GitHub__Token</c> env var in prod) and
-/// <em>fails fast at startup</em> if missing — it is never sourced from appsettings
+/// <em>fails fast at startup</em> if missing - it is never sourced from appsettings
 /// and never logged (SEC-002). The GitHub client is a typed <see cref="HttpClient"/>
 /// from the factory, wrapped in a Polly pipeline that retries only the transient
 /// subset and honours <c>Retry-After</c>, never a 404 (SEC-011, NFR-008, FR-040).
@@ -35,7 +35,7 @@ public static class DependencyInjection
             .Validate(
                 static o => !string.IsNullOrWhiteSpace(o.Token),
                 "GitHub token is missing. Set it via user-secrets (dev) or the GitHub__Token "
-                + "environment variable (prod) — never appsettings (SEC-002).")
+                + "environment variable (prod) - never appsettings (SEC-002).")
             .ValidateOnStart();
 
         services.Configure<MemoryCharacterCacheOptions>(
@@ -73,7 +73,7 @@ public static class DependencyInjection
                     BackoffType = DelayBackoffType.Exponential,
                     UseJitter = true,
                     // Retry only the transient subset: 5xx, 429, or a transport fault.
-                    // 404 and every other 4xx are terminal — never retried (SEC-011).
+                    // 404 and every other 4xx are terminal - never retried (SEC-011).
                     ShouldHandle = static args => ValueTask.FromResult(IsTransient(args.Outcome)),
                     // Left at its default (true): the delay honours a Retry-After header
                     // when GitHub sends one (SEC-011, NFR-008).
