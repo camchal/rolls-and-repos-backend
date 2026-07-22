@@ -11,7 +11,7 @@
     <!-- BE-17: built-in OpenAPI document generation (locked to non-Production, SEC-026). -->
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
     <!-- Pin the transitive Microsoft.OpenApi to the patched line (GHSA-v5pm-xwqc-g5wc, NU1903). -->
-    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+    <PackageReference Include="Microsoft.OpenApi" Version="3.8.0" />
   </ItemGroup>
 
   <ItemGroup>
