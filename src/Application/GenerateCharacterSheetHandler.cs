@@ -42,30 +42,53 @@ public sealed class GenerateCharacterSheetHandler
                 : new GenerateResult.Success(cached);
         }
 
+        // Negative cache: replay a recently-resolved miss without spending a GitHub
+        // budget slot, so a flood of distinct bogus logins can't drain the quota
+        // (SEC-003). Short-lived, so a login created after a NotFound recovers quickly.
+        if (_cache.TryGetMiss(normalized, out var miss))
+        {
+            return miss.Value switch
+            {
+                CachedMiss.NotFound => GenerateResult.NotFound.Instance,
+                CachedMiss.NotAPerson => GenerateResult.NotAPerson.Instance,
+                _ => throw new InvalidOperationException($"Unhandled cached miss: {miss.Value}."),
+            };
+        }
+
         var outcome = await _provider.FetchAsync(normalized, cancellationToken).ConfigureAwait(false);
 
         return outcome switch
         {
-            ProfileFetchOutcome.NotFound => GenerateResult.NotFound.Instance,
+            // Cache the miss so the same bogus login is free next time (SEC-003).
+            ProfileFetchOutcome.NotFound => CacheMiss(normalized, CachedMiss.NotFound, GenerateResult.NotFound.Instance),
+            // Unavailable is transient - never cached, so recovery is immediate (FR-040).
             ProfileFetchOutcome.Unavailable => GenerateResult.Unavailable.Instance,
             ProfileFetchOutcome.Found found => Resolve(normalized, found.Profile),
             _ => throw new InvalidOperationException($"Unhandled provider outcome: {outcome.GetType().Name}."),
         };
     }
 
+    private GenerateResult CacheMiss(string normalized, CachedMiss miss, GenerateResult result)
+    {
+        _cache.SetMiss(normalized, miss);
+        return result;
+    }
+
     private GenerateResult Resolve(string normalized, FetchedProfile profile)
     {
         // Blocklist first among identity gates (SEC-025): refuse an opt-out before
-        // deriving or caching anything, keyed on the immutable numeric id.
+        // deriving or caching anything, keyed on the immutable numeric id. Never
+        // negative-cached - the opt-out list must stay authoritative every request.
         if (_blocklist.IsBlocked(profile.Snapshot.AccountId))
         {
             return GenerateResult.Blocked.Instance;
         }
 
         // Personal profiles only - never fabricate a sheet from absent org/bot data
-        // (FR-005, ADR-0005).
+        // (FR-005, ADR-0005). Negative-cached so an org/bot login is free to re-refuse.
         if (profile.AccountType != GitHubAccountType.User)
         {
+            _cache.SetMiss(normalized, CachedMiss.NotAPerson);
             return GenerateResult.NotAPerson.Instance;
         }
 

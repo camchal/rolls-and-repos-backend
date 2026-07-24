@@ -1,4 +1,5 @@
 using Application;
+using Application.Ports;
 using Domain;
 using Infrastructure.Caching;
 using Microsoft.Extensions.Options;
@@ -69,5 +70,34 @@ public sealed class MemoryCharacterCacheTests
 
         Assert.Null(exception);
         Assert.True(cache.TryGet("octocat", out _));
+    }
+
+    [Fact]
+    [Trait("task", "SEC-003")]
+    public void Negative_entries_round_trip_and_share_no_key_with_sheets()
+    {
+        using var cache = NewCache();
+        cache.SetMiss("ghost", CachedMiss.NotFound);
+        cache.SetMiss("acme", CachedMiss.NotAPerson);
+
+        Assert.True(cache.TryGetMiss("ghost", out var ghost));
+        Assert.Equal(CachedMiss.NotFound, ghost);
+        Assert.True(cache.TryGetMiss("acme", out var acme));
+        Assert.Equal(CachedMiss.NotAPerson, acme);
+
+        // A negative entry is not readable as a sheet, and vice versa (separate namespaces).
+        Assert.False(cache.TryGet("ghost", out _));
+        cache.Set("octocat", Dto(7));
+        Assert.False(cache.TryGetMiss("octocat", out _));
+    }
+
+    [Fact]
+    [Trait("task", "SEC-003")]
+    public void A_missing_negative_key_is_a_miss()
+    {
+        using var cache = NewCache();
+
+        Assert.False(cache.TryGetMiss("ghost", out var miss));
+        Assert.Null(miss);
     }
 }

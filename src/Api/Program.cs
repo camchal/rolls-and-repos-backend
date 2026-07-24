@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Api.Configuration;
 using Api.Endpoints;
@@ -10,6 +12,9 @@ using Microsoft.Extensions.Options;
 using AspNetCorsOptions = Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// SEC: don't advertise the server implementation/version (reduces fingerprinting).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 // Bind the hardening options from configuration. Binding is deferred (read when the
 // options are first resolved), so test/host config layered in after this point still
@@ -103,6 +108,20 @@ builder.Services.AddRateLimiter(limiter =>
 {
     limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+    // Tell a throttled client when to come back (RFC-6585). The fixed-window limiter
+    // exposes the wait via RetryAfter metadata; the global concurrency limiter does
+    // not, so the header is only emitted when it's actually known.
+    limiter.OnRejected = (rejection, _) =>
+    {
+        if (rejection.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            rejection.HttpContext.Response.Headers.RetryAfter =
+                ((int)retryAfter.TotalSeconds).ToString(NumberFormatInfo.InvariantInfo);
+        }
+
+        return ValueTask.CompletedTask;
+    };
+
     limiter.AddPolicy(RateLimitOptions.PerIpPolicy, context =>
     {
         var options = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
@@ -137,6 +156,14 @@ var app = builder.Build();
 
 // Resolve the real client IP before anything (limiter, logging) reads it (SEC-004).
 app.UseForwardedHeaders();
+
+// SEC: never let a client MIME-sniff a response into an unexpected content type.
+// Cheap, applies to every path including errors and the 404/405 fall-throughs.
+app.Use((context, next) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    return next();
+});
 
 if (app.Environment.IsDevelopment())
 {
@@ -173,10 +200,35 @@ app.MapCharacterEndpoints();
 
 app.Run();
 
-// Partition per-IP limiting and logging on the resolved connection IP - never a
-// client-supplied header (SEC-004).
-static string ClientKey(HttpContext context) =>
-    context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+// Partition per-IP limiting on the resolved connection IP - never a client-supplied
+// header (SEC-004) - and on a network *prefix*, not the exact address (SEC-003).
+static string ClientKey(HttpContext context)
+{
+    var ip = context.Connection.RemoteIpAddress;
+    return ip is null ? "unknown" : NetworkPrefix(ip);
+}
+
+// Key IPv6 callers on their /64, not the full /128: a single client is routinely
+// handed a whole /64 (often a /48), so keying on the exact address would give a
+// rotating attacker a fresh 30/min window per address and defeat the per-IP limit
+// (SEC-003). IPv4 is scarce enough to key on the full address.
+static string NetworkPrefix(IPAddress ip)
+{
+    if (ip.IsIPv4MappedToIPv6)
+    {
+        ip = ip.MapToIPv4();
+    }
+
+    if (ip.AddressFamily != AddressFamily.InterNetworkV6)
+    {
+        return ip.ToString();
+    }
+
+    Span<byte> bytes = stackalloc byte[16];
+    ip.TryWriteBytes(bytes, out _);
+    bytes[8..].Clear(); // zero the interface identifier, leaving the /64 routing prefix
+    return new IPAddress(bytes) + "/64";
+}
 
 // Exposed so the integration tests can host the real composition root
 // (WebApplicationFactory<Program>). It carries no behaviour of its own.

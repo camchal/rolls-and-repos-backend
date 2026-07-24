@@ -12,4 +12,12 @@ public sealed class MemoryCharacterCacheOptions
     public long SizeLimit { get; set; } = 1000;
 
     public TimeSpan Ttl { get; set; } = TimeSpan.FromMinutes(30);
+
+    /// <summary>
+    /// How long a resolved <em>miss</em> (no such user / not a person) is remembered
+    /// so repeated bogus lookups don't each spend a GitHub budget slot (SEC-003).
+    /// Deliberately short - a login created after a NotFound recovers within this
+    /// window. Kept well under <see cref="Ttl"/>.
+    /// </summary>
+    public TimeSpan NegativeTtl { get; set; } = TimeSpan.FromMinutes(2);
 }
