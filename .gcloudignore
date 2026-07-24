@@ -1,0 +1,25 @@
+# What `gcloud run deploy --source .` must NOT upload to the Cloud Build staging
+# bucket. gcloud only honours the top-level .gitignore (nested ones are ignored),
+# so without this file the loadtest node_modules and its throwaway TLS key material
+# (loadtest/certs/*.key, *.pem) would be uploaded. Keep the source context minimal.
+#
+# Note: once .gcloudignore exists, gcloud stops deriving excludes from .gitignore,
+# so we re-include it explicitly below.
+#!include:.gitignore
+
+.git/
+.github/
+.gitignore
+
+# Not needed to build or run the API image
+loadtest/
+tests/
+docs/
+diagrams/
+specs/
+scripts/
+*.md
+
+# Build outputs (rebuilt inside Cloud Build / the Dockerfile)
+**/bin/
+**/obj/

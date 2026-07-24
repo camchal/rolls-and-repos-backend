@@ -28,8 +28,11 @@ internal sealed class FakeGitHubProfileProvider(ProfileFetchOutcome outcome) : I
 internal sealed class FakeCharacterCache : ICharacterCache
 {
     private readonly Dictionary<string, CharacterSheetDto> _store = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CachedMiss> _misses = new(StringComparer.Ordinal);
 
     public int SetCount { get; private set; }
+
+    public int MissSetCount { get; private set; }
 
     public IReadOnlyDictionary<string, CharacterSheetDto> Entries => _store;
 
@@ -49,6 +52,24 @@ internal sealed class FakeCharacterCache : ICharacterCache
     {
         SetCount++;
         _store[normalizedLogin] = sheet;
+    }
+
+    public bool TryGetMiss(string normalizedLogin, [NotNullWhen(true)] out CachedMiss? miss)
+    {
+        if (_misses.TryGetValue(normalizedLogin, out var found))
+        {
+            miss = found;
+            return true;
+        }
+
+        miss = null;
+        return false;
+    }
+
+    public void SetMiss(string normalizedLogin, CachedMiss miss)
+    {
+        MissSetCount++;
+        _misses[normalizedLogin] = miss;
     }
 
     /// <summary>Pre-populate a warm entry without counting it as a handler write.</summary>

@@ -10,12 +10,16 @@ WORKDIR /source
 # Restore first, in its own layer, so NuGet is cached until a project file or the
 # shared build props actually changes. -p:PublishReadyToRun pulls crossgen2 now so
 # the publish below can run --no-restore.
-COPY Directory.Build.props ./
+COPY Directory.Build.props nuget.config ./
 COPY src/Api/Api.csproj                       src/Api/
+COPY src/Api/packages.lock.json               src/Api/
 COPY src/Application/Application.csproj        src/Application/
+COPY src/Application/packages.lock.json        src/Application/
 COPY src/Domain/Domain.csproj                 src/Domain/
+COPY src/Domain/packages.lock.json            src/Domain/
 COPY src/Infrastructure/Infrastructure.csproj src/Infrastructure/
-RUN dotnet restore src/Api/Api.csproj -a "$TARGETARCH" -p:PublishReadyToRun=true
+COPY src/Infrastructure/packages.lock.json    src/Infrastructure/
+RUN dotnet restore src/Api/Api.csproj -a "$TARGETARCH" -p:PublishReadyToRun=true --locked-mode
 
 # Then the sources. Framework-dependent (the runtime lives in the base image) +
 # ReadyToRun: IL is precompiled to native, so cold starts skip most JIT warmup.
