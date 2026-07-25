@@ -73,7 +73,11 @@ public sealed class GitHubGraphQlClient : IGitHubProfileProvider
         // slot (SEC-003); if the budget is spent, degrade to Unavailable rather than spend
         // unbudgeted quota. The login is logged only as a short hash (SEC-010).
         var budgeted = _budget.TryAcquire();
-        _logger.LogInformation(
+        // Debug, not Information: this fires per hyper-active account and is diagnostic
+        // detail, not an operational signal - it stays off in Production's Warning-default
+        // log level so it can't add per-request volume (SEC-003). The login is only ever a
+        // short hash, never cleartext (SEC-010).
+        _logger.LogDebug(
             "GitHub resource limit exceeded; using reduced query. user {UserHash} fallbackBudgetAcquired {Acquired}",
             HashLogin(login), budgeted);
 
