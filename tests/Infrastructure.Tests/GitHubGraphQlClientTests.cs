@@ -212,9 +212,12 @@ public sealed class GitHubGraphQlClientTests
     public async Task Fallback_consumes_a_budget_slot_and_degrades_when_the_budget_is_spent()
     {
         var handler = Sequence(ResourceLimitJson, ReducedUserJson);
+        // A one-token bucket, drained: the fallback finds no slot left. The static test
+        // clock never advances, so no token refills back in.
         var spent = new GitHubBudget(
             new TestTimeProvider(DateTimeOffset.UnixEpoch),
-            Options.Create(new GitHubBudgetOptions { Limit = 0, Window = TimeSpan.FromHours(1) }));
+            Options.Create(new GitHubBudgetOptions { Limit = 1, BurstCapacity = 1, Window = TimeSpan.FromHours(1) }));
+        spent.TryAcquire();
 
         Assert.IsType<ProfileFetchOutcome.Unavailable>(await Client(handler, budget: spent).FetchAsync("bagder"));
         Assert.Single(handler.Requests);            // primary only - the fallback was refused a budget slot
