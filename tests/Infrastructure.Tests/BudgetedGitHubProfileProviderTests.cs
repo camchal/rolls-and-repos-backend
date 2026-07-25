@@ -27,9 +27,17 @@ public sealed class BudgetedGitHubProfileProviderTests
         }
     }
 
-    private static GitHubBudget Budget(int limit) =>
+    private static GitHubBudget Budget(int capacity) =>
         new(new TestTimeProvider(DateTimeOffset.UnixEpoch),
-            Options.Create(new GitHubBudgetOptions { Limit = limit }));
+            Options.Create(new GitHubBudgetOptions { Limit = capacity, BurstCapacity = capacity }));
+
+    // A drained one-token bucket: no slot left, and the static test clock never refills.
+    private static GitHubBudget SpentBudget()
+    {
+        var budget = Budget(capacity: 1);
+        budget.TryAcquire();
+        return budget;
+    }
 
     private static ProfileFetchOutcome Found =>
         new ProfileFetchOutcome.Found(new FetchedProfile(
@@ -40,7 +48,7 @@ public sealed class BudgetedGitHubProfileProviderTests
     public async Task Delegates_to_the_inner_client_while_budget_remains()
     {
         var inner = new RecordingProvider(Found);
-        var decorated = new BudgetedGitHubProfileProvider(inner, Budget(limit: 5));
+        var decorated = new BudgetedGitHubProfileProvider(inner, Budget(capacity: 5));
 
         var outcome = await decorated.FetchAsync("octocat");
 
@@ -53,7 +61,7 @@ public sealed class BudgetedGitHubProfileProviderTests
     public async Task Returns_unavailable_without_calling_the_inner_client_when_budget_spent()
     {
         var inner = new RecordingProvider(Found);
-        var decorated = new BudgetedGitHubProfileProvider(inner, Budget(limit: 0));
+        var decorated = new BudgetedGitHubProfileProvider(inner, SpentBudget());
 
         var outcome = await decorated.FetchAsync("octocat");
 
