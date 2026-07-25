@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Api.Configuration;
 using Api.Endpoints;
+using Api.Observability;
 using Application;
 using Infrastructure;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -151,6 +152,10 @@ builder.Services.AddRateLimiter(limiter =>
 // Infrastructure adapters + fail-fast PAT (SEC-002); Application use case (ADR-0010).
 builder.Services.AddCharacterSheetInfrastructure(builder.Configuration);
 builder.Services.AddScoped<GenerateCharacterSheetHandler>();
+
+// The single request-driven health signal: a throttled degraded-state Warning when a
+// lookup falls back to 503. Process-wide state (throttle + count) => singleton (BE-16).
+builder.Services.AddSingleton<ServiceHealthLog>();
 
 var app = builder.Build();
 

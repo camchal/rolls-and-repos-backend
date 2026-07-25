@@ -3,9 +3,12 @@ using Application.Ports;
 namespace Api.Tests;
 
 /// <summary>
-/// BE-16 / SEC-T-1 - request logging carries operational fields only. Across every
-/// outcome path the login never appears in cleartext (it is keyed by a hash), and
-/// neither the service token nor an Authorization header is ever logged
+/// BE-16 / SEC-T-1 / SEC-010 - request logging is minimal by design and never leaks
+/// the subject. Normal outcomes (200/404) are NOT logged per request - Cloud Run's
+/// built-in request/status/latency metrics cover them, and per-request logs are the
+/// SEC-003 log-amplification vector under a bot flood. The one request-driven log is a
+/// throttled Warning when a lookup degrades to 503; across every path the login never
+/// appears in cleartext and neither the token nor an Authorization header is logged
 /// (NFR-012, SEC-010, SEC-002).
 /// </summary>
 public sealed class LoggingTests
@@ -24,24 +27,19 @@ public sealed class LoggingTests
         return capture;
     }
 
-    [Theory]
+    [Fact]
     [Trait("task", "SEC-T-1")]
     [Trait("task", "SEC-010")]
-    [InlineData("found")]
-    [InlineData("notfound")]
-    [InlineData("unavailable")]
-    public async Task No_path_logs_the_login_or_the_token(string path)
+    public async Task The_degraded_path_logs_a_throttled_warning_without_pii()
     {
-        ProfileFetchOutcome outcome = path switch
-        {
-            "found" => Outcomes.User(1, DistinctiveLogin),
-            "notfound" => Outcomes.NotFound,
-            _ => Outcomes.Unavailable,
-        };
+        var capture = await RunAsync(Outcomes.Unavailable, DistinctiveLogin);
 
-        var capture = await RunAsync(outcome, DistinctiveLogin);
+        // The 503 path emits exactly the degraded-state Warning (BE-16)...
+        Assert.Contains(capture.Entries, e =>
+            e.Contains("Warning", StringComparison.Ordinal)
+            && e.Contains("Serving 503", StringComparison.Ordinal));
 
-        Assert.NotEmpty(capture.Entries); // logging actually happened (BE-16)
+        // ...and no log on any path carries the login, the token, or an auth header (SEC-010).
         foreach (var entry in capture.Entries)
         {
             Assert.DoesNotContain(DistinctiveLogin, entry, StringComparison.OrdinalIgnoreCase);
@@ -50,26 +48,36 @@ public sealed class LoggingTests
         }
     }
 
+    [Theory]
+    [Trait("task", "BE-16")]
+    [InlineData("found")]
+    [InlineData("notfound")]
+    public async Task A_served_or_missing_request_is_not_logged_per_request(string path)
+    {
+        ProfileFetchOutcome outcome = path == "found"
+            ? Outcomes.User(1, DistinctiveLogin)
+            : Outcomes.NotFound;
+
+        var capture = await RunAsync(outcome, DistinctiveLogin);
+
+        // No per-request operational line - normal traffic is covered by Cloud Run metrics.
+        Assert.DoesNotContain(capture.Entries, e =>
+            e.Contains("Character request", StringComparison.Ordinal));
+        Assert.DoesNotContain(capture.Entries, e =>
+            e.Contains("Serving 503", StringComparison.Ordinal));
+        // And certainly never the login in cleartext.
+        Assert.All(capture.Entries, e =>
+            Assert.DoesNotContain(DistinctiveLogin, e, StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
     [Trait("task", "SEC-T-1")]
     public async Task An_invalid_username_is_not_logged_in_cleartext_either()
     {
-        // An invalid username is rejected at the edge; it must not be echoed to logs.
+        // An invalid username is rejected at the edge (400); it must not be echoed to logs.
         var capture = await RunAsync(Outcomes.NotFound, DistinctiveLogin + "!!");
 
         Assert.All(capture.Entries, entry =>
             Assert.DoesNotContain(DistinctiveLogin, entry, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    [Trait("task", "BE-16")]
-    public async Task The_operational_log_records_the_outcome_and_status()
-    {
-        var capture = await RunAsync(Outcomes.User(1, DistinctiveLogin), DistinctiveLogin);
-
-        Assert.Contains(capture.Entries, e =>
-            e.Contains("Character request", StringComparison.Ordinal)
-            && e.Contains("Success", StringComparison.Ordinal)
-            && e.Contains("200", StringComparison.Ordinal));
     }
 }
