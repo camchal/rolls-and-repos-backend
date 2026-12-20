@@ -132,6 +132,76 @@ public sealed class GenerateCharacterSheetHandlerTests
     }
 
     [Fact]
+    [Trait("task", "SEC-003")]
+    public async Task NotFound_is_negative_cached_so_a_repeat_lookup_skips_github()
+    {
+        var provider = new FakeGitHubProfileProvider(ProfileFetchOutcome.NotFound.Instance);
+        var cache = new FakeCharacterCache();
+        var handler = new GenerateCharacterSheetHandler(provider, cache, new FakeBlocklist());
+
+        var first = await handler.HandleAsync("ghost");
+        var second = await handler.HandleAsync("ghost");
+
+        Assert.IsType<GenerateResult.NotFound>(first);
+        Assert.IsType<GenerateResult.NotFound>(second);
+        Assert.Equal(1, provider.FetchCount); // the second lookup was served from the negative cache
+        Assert.Equal(1, cache.MissSetCount);
+    }
+
+    [Fact]
+    [Trait("task", "SEC-003")]
+    public async Task NotAPerson_is_negative_cached_so_a_repeat_lookup_skips_github()
+    {
+        var profile = new FetchedProfile(
+            new ProfileSnapshot { AccountId = 9 }, GitHubAccountType.Organization, "acme", "https://avatars/acme.png");
+        var provider = new FakeGitHubProfileProvider(new ProfileFetchOutcome.Found(profile));
+        var cache = new FakeCharacterCache();
+        var handler = new GenerateCharacterSheetHandler(provider, cache, new FakeBlocklist());
+
+        var first = await handler.HandleAsync("acme");
+        var second = await handler.HandleAsync("acme");
+
+        Assert.IsType<GenerateResult.NotAPerson>(first);
+        Assert.IsType<GenerateResult.NotAPerson>(second);
+        Assert.Equal(1, provider.FetchCount);
+        Assert.Equal(0, cache.SetCount);      // no fabricated sheet is cached
+        Assert.Equal(1, cache.MissSetCount);  // but the miss is
+    }
+
+    [Fact]
+    [Trait("task", "SEC-003")]
+    public async Task Unavailable_is_not_cached_so_recovery_is_immediate()
+    {
+        var provider = new FakeGitHubProfileProvider(ProfileFetchOutcome.Unavailable.Instance);
+        var cache = new FakeCharacterCache();
+        var handler = new GenerateCharacterSheetHandler(provider, cache, new FakeBlocklist());
+
+        await handler.HandleAsync("octocat");
+        await handler.HandleAsync("octocat");
+
+        Assert.Equal(2, provider.FetchCount); // transient: each call re-fetches
+        Assert.Equal(0, cache.MissSetCount);
+    }
+
+    [Fact]
+    [Trait("task", "SEC-025")]
+    public async Task Blocked_is_not_negative_cached_so_the_blocklist_stays_authoritative()
+    {
+        // A blocked cold-path result must not be cached: the opt-out list is re-checked
+        // every request, so it can never be defeated by a stale negative entry.
+        var provider = new FakeGitHubProfileProvider(new ProfileFetchOutcome.Found(User(7)));
+        var cache = new FakeCharacterCache();
+        var handler = new GenerateCharacterSheetHandler(provider, cache, new FakeBlocklist(7));
+
+        await handler.HandleAsync("octocat");
+        await handler.HandleAsync("octocat");
+
+        Assert.Equal(2, provider.FetchCount);
+        Assert.Equal(0, cache.MissSetCount);
+        Assert.Equal(0, cache.SetCount);
+    }
+
+    [Fact]
     [Trait("task", "BE-4")]
     public async Task Login_is_normalized_once_for_both_cache_key_and_upstream()
     {

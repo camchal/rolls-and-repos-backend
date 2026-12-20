@@ -15,14 +15,20 @@ namespace Infrastructure.Caching;
 /// </summary>
 public sealed class MemoryCharacterCache : ICharacterCache, IDisposable
 {
+    // Negative entries share the cache but live in their own key namespace so a miss
+    // for "ghost" can never be read back as a sheet (or vice versa).
+    private const string MissKeyPrefix = "miss:";
+
     private readonly MemoryCache _cache;
     private readonly TimeSpan _ttl;
+    private readonly TimeSpan _negativeTtl;
 
     public MemoryCharacterCache(IOptions<MemoryCharacterCacheOptions> options)
     {
         var settings = options.Value;
         _cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = settings.SizeLimit });
         _ttl = settings.Ttl;
+        _negativeTtl = settings.NegativeTtl;
     }
 
     public bool TryGet(string normalizedLogin, [NotNullWhen(true)] out CharacterSheetDto? sheet) =>
@@ -32,6 +38,25 @@ public sealed class MemoryCharacterCache : ICharacterCache, IDisposable
         _cache.Set(normalizedLogin, sheet, new MemoryCacheEntryOptions
         {
             AbsoluteExpirationRelativeToNow = _ttl,
+            Size = 1,
+        });
+
+    public bool TryGetMiss(string normalizedLogin, [NotNullWhen(true)] out CachedMiss? miss)
+    {
+        if (_cache.TryGetValue(MissKeyPrefix + normalizedLogin, out CachedMiss found))
+        {
+            miss = found;
+            return true;
+        }
+
+        miss = null;
+        return false;
+    }
+
+    public void SetMiss(string normalizedLogin, CachedMiss miss) =>
+        _cache.Set(MissKeyPrefix + normalizedLogin, miss, new MemoryCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = _negativeTtl,
             Size = 1,
         });
 
