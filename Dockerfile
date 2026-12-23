@@ -3,7 +3,7 @@
 # ---- build ----------------------------------------------------------------
 # Runs natively on the builder's architecture (fast), then cross-publishes to
 # the target architecture ($TARGETARCH is amd64 or arm64, set by `docker build`).
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0@sha256:ed034a8bf0b24ded0cbbac07e17825d8e9ebfe21e308191d0f7421eaf5ad4664 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS build
 ARG TARGETARCH
 WORKDIR /source
 
